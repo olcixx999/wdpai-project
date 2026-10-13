@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$message = "Hi There! Let's start!";
+$message = "Hi There! Let's start! modified";
 ?>
 <!doctype html>
 <html lang="en">
