@@ -56,9 +56,9 @@ lessons), attendance, billing (charges, ledger), teacher pay, platform (auth, au
 ```bash
 cp .env.example .env
 docker compose up --build              # start everything
-docker compose exec app composer install
-docker compose exec app composer test  # PHPUnit
-docker compose exec app composer lint  # style check (phpcs or php-cs-fixer --dry-run)
+docker compose exec php composer install
+docker compose exec php composer test  # PHPUnit
+docker compose exec php composer lint  # style check (phpcs or php-cs-fixer --dry-run)
 docker compose exec db psql -U $DB_USER -d $DB_NAME
 docker compose down -v                 # full reset (drops DB volume)
 ```

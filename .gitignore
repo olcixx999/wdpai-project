@@ -4,4 +4,7 @@
 .DS_Store
 vendor/
 node_modules/
-docker/data/
+docker/data/storage/uploads/*
+storage/logs/*
+!storage/**/.gitkeep
+.phpunit.cache/
