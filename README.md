@@ -12,7 +12,7 @@ Jedno zdanie: jaki problem rozwiązujemy, dla kogo i w jaki sposób.
 
 | Warstwa | Technologie |
 |---|---|
-| Backend | PHP 8.3 |
+| Backend | PHP 8.4 |
 | Serwer HTTP | Nginx |
 | Konteneryzacja | Docker Compose |
 
