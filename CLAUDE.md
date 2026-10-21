@@ -48,7 +48,7 @@ lessons), attendance, billing (charges, ledger), teacher pay, platform (auth, au
 | Mail | PHPMailer over SMTP; Mailpit in local dev |
 | Frontend | Server-rendered PHP templates, vanilla JS (ES modules), one CSS design system |
 | Tests | PHPUnit |
-| Runtime | Docker Compose: `app` (PHP + Apache or nginx/php-fpm), `db` (Postgres), `mailpit`, `scheduler` (cron) |
+| Runtime | Docker Compose: `server` (nginx), `php` (php-fpm), `db` (Postgres), `mailpit`, `ollama`, `pgadmin`, `scheduler` (cron, lab 13) |
 | Config | `vlucas/phpdotenv` or plain `getenv()` through one `Config` class |
 
 ## 4. Commands
@@ -304,21 +304,31 @@ as features land.
 | 35 | `.env` | `.env.example` committed, secrets out of code |
 | 36 | Deploy | Public URL, main branch, DB + uploads + env, described in README |
 
-## 16. Build order (each step ends with something demo-able)
+## 16. Build order (follows the WDPAI lab schedule; each step ends with something demo-able)
 
-1. Skeleton: Docker, Router, Request/Response, Container, Config, layout, i18n, theme
-2. Auth: users, roles, login/logout, middleware, CSRF, audit log
-3. People: persons, guardianship, "add child to existing parent" flow, photo upload
-4. Academics: courses, levels, groups, enrollments
-5. Scheduling: rooms, rules, lesson generation, conflict constraint
-6. Attendance and portal: roster, statuses, teacher's daily view, read-only student/parent schedule
-7. Billing: tariffs, charge generation, derived balances
-8. **Payments:** CSV import, allocator, review queue (Fetch confirm), ledger
-9. Teacher pay: rates, settlements
-10. Cron + mail reminders
-11. Tests, WCAG report, Security Bingo, ERD sync, screenshots, deploy
+| Lab | Topic | What lands in the project |
+|---|---|---|
+| 1 | Git, Docker, IDE | Compose stack, `.env.example`, `.gitignore` |
+| 2 | MVC: routing, regex, path params, namespaces, Composer | `Core/` Router, Request, Response, Container, View, `templates/` layout + partials |
+| 3 | CSS: variables → responsive | Token-based design system, mobile-first layout (topic due 03.XI) |
+| 4 | AI, Ollama | Optional helper: Ollama suggests hints from a transfer title for the review queue (never auto-applies) |
+| 5 | Theme, dark/light, WCAG | `data-theme`, head script, focus styles, contrast |
+| 6 | Forms, HTTP, validation, redirects, errors | `Validator`, POST/redirect/GET, flash messages, error handler 400/404/422/500 |
+| 7 | PostgreSQL, ERD, PDO | Migrations, `schema.sql`, Mermaid ERD, `Database` (PDO) |
+| 8 | OOP data layer, repositories, CRUD | People + Academics: repositories, guardianship, groups, enrollments |
+| 9 | Auth, roles, permissions, logout | `user_account`, login/logout, Auth + Role middleware, audit log |
+| 10 | JavaScript: DOM, events, validation | ES modules, client-side validation |
+| 11 | Fetch API | Live parent search (GET), confirm allocation (POST) |
+| 12 | Security | CSRF, XSS, SQLi, secure sessions, Security Bingo table |
+| 13 | Upload, Mailpit, CRON, `.env` | Photo upload, PHPMailer, overdue-reminder cron |
+| 14 | Tests, WCAG audit, translations, docs, DB export, deploy | PHPUnit, Lighthouse report, PL/EN, `seed.sql`, deploy |
 
-If time runs short, cut from the bottom (9, then parts of 5–6), never from 1–8 and 11.
+Domain work (scheduling, attendance, billing, payments/allocator, teacher pay) is built
+between labs on top of whatever infrastructure exists at that point. The payment allocator
+is a pure class and can be written and unit-tested at any time.
+
+If time runs short, cut teacher pay, then parts of scheduling/attendance; never the
+allocator, auth, or the lab-14 deliverables.
 Out of scope (mention as future work): invoicing/tax documents, online payments, grades,
 messaging, mobile app.
 
@@ -361,6 +371,6 @@ works; `main` is final; no secrets in history; tests, WCAG report, and all mater
 
 - Project name and the exact topic wording submitted to the lecturer
 - Team members and who owns which module
-- Web server choice (Apache vs nginx + php-fpm) and hosting provider for deploy
+- Hosting provider for deploy
 - Language of the README (Polish or English)
 - Which bank CSV layout the importer targets first
