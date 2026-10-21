@@ -2,24 +2,30 @@
 
 declare(strict_types=1);
 
-use App\Controller\DefaultController;
-use App\Controller\ProjectController;
-use App\Routing;
+// Single entry point: nginx sends every request that is not a static file here.
+// Request flow: index.php → Router → Controller → View → Response.
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+use App\Core\Container;
+use App\Core\ErrorHandler;
+use App\Core\Http\Request;
+use App\Core\Routing\Router;
+use App\Core\View;
 
-$routing = new Routing();
+$root = dirname(__DIR__);
 
-$routing->get('/projects', ProjectController::class, 'index');
-$routing->get('/projects/{id}', ProjectController::class, 'show');
-$routing->get('/', DefaultController::class, 'index');
+require $root . '/vendor/autoload.php';
 
-$routeFound = $routing->dispatch(
-    $_SERVER['REQUEST_METHOD'],
-    $_SERVER['REQUEST_URI'],
-);
+$container = new Container();
+$container->set(Container::class, static fn (): Container => $container);
+$container->set(View::class, static fn (): View => new View($root . '/templates'));
 
-if (!$routeFound) {
-    http_response_code(404);
-    (new DefaultController())->notFound();
+$router = $container->get(Router::class);
+(require $root . '/config/routes.php')($router);
+
+try {
+    $response = $router->dispatch(Request::fromGlobals());
+} catch (Throwable $exception) {
+    $response = $container->get(ErrorHandler::class)->handle($exception);
 }
+
+$response->send();
