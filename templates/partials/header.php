@@ -5,6 +5,7 @@
     <nav aria-label="Główna nawigacja">
         <ul>
             <li><a href="/">Strona główna</a></li>
+            <li><a href="/groups">Grupy</a></li>
         </ul>
     </nav>
 </header>
