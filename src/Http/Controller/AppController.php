@@ -11,7 +11,7 @@ use App\Core\View;
  * Shared base for HTML controllers. Controllers stay thin:
  * read the Request, call a service, return a Response.
  */
-abstract class Controller
+abstract class AppController
 {
     public function __construct(protected readonly View $view)
     {

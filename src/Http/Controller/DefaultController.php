@@ -7,7 +7,7 @@ namespace App\Http\Controller;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 
-final class HomeController extends Controller
+final class DefaultController extends AppController
 {
     public function index(Request $request): Response
     {
