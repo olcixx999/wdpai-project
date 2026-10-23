@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Single entry point: nginx sends every request that is not a static file here.
 // Request flow: index.php → Router → Controller → View → Response.
 
+use App\Core\Config;
 use App\Core\Container;
 use App\Core\ErrorHandler;
 use App\Core\Http\Request;
@@ -19,6 +20,7 @@ require $root . '/vendor/autoload.php';
 
 $container = new Container();
 $container->set(Container::class, static fn (): Container => $container);
+$container->set(Config::class, static fn (): Config => Config::fromEnvironment());
 $container->set(View::class, static fn (): View => new View($root . '/templates'));
 $container->set(GroupRepositoryInterface::class, static fn (): GroupRepositoryInterface => new InMemoryGroupRepository());
 
