@@ -1,0 +1,104 @@
+/*
+ * Design tokens: every colour, size and spacing value used by the UI, in one place.
+ * Taken from the LinguaDesk design (Stitch/Figma, DESIGN.md).
+ * Other stylesheets use only these variables, never raw values, so a dark theme (lab 5)
+ * only has to redefine this file's colours.
+ *
+ * Breakpoints (CSS variables cannot be used inside @media, so they are listed here):
+ *   tablet  48rem  (768px)
+ *   desktop 64rem  (1024px)
+ */
+
+:root {
+    /* Brand: deep teal */
+    --color-primary: #0f766e;
+    --color-primary-hover: #115e59;
+    --color-primary-active: #134e4a;
+    --color-primary-soft: #f0fdfa;
+    --color-primary-border: #99f6e4;
+    --color-on-primary: #ffffff;
+
+    /* Secondary: soft blue used for light buttons and table headers */
+    --color-secondary-soft: #e5eeff;
+    --color-secondary-soft-hover: #dae2fd;
+    --color-on-secondary-soft: #1e3a5f;
+
+    /* Neutrals: slate scale */
+    --color-bg: #f8fafc;
+    --color-surface: #ffffff;
+    --color-surface-hover: #f1f5f9;
+    --color-border: #e2e8f0;
+    --color-border-strong: #cbd5e1;
+    --color-text-strong: #0f172a;
+    --color-text: #1e293b;
+    --color-text-muted: #64748b;
+    --color-placeholder: #94a3b8;
+
+    /* Status colours. *-text variants are darker so small text keeps WCAG AA contrast (4.5:1). */
+    --color-success: #10b981;
+    --color-success-soft: #ecfdf5;
+    --color-success-border: #a7f3d0;
+    --color-success-text: #065f46;
+
+    --color-warning: #d97706;
+    --color-warning-soft: #fffbeb;
+    --color-warning-border: #fde68a;
+    --color-warning-text: #92400e;
+
+    --color-danger: #ef4444;
+    --color-danger-soft: #fef2f2;
+    --color-danger-border: #fecaca;
+    --color-danger-text: #b91c1c;
+
+    /* Typography */
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    --text-display: 2rem;      /* 32px page titles on desktop */
+    --text-headline: 1.5rem;   /* 24px */
+    --text-headline-sm: 1.25rem; /* 20px page titles on mobile */
+    --text-title: 1.125rem;    /* 18px card titles */
+    --text-body-lg: 1rem;      /* 16px */
+    --text-body: 0.875rem;     /* 14px default UI text */
+    --text-body-sm: 0.8125rem; /* 13px secondary text */
+    --text-label: 0.6875rem;   /* 11px uppercase labels */
+
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    --leading-tight: 1.25;
+    --leading-normal: 1.43;    /* 20px on 14px: room for Polish diacritics */
+
+    /* Spacing: 4px / 8px rhythm */
+    --space-xs: 0.25rem;  /* 4px */
+    --space-sm: 0.5rem;   /* 8px */
+    --space-md: 1rem;     /* 16px */
+    --space-lg: 1.5rem;   /* 24px */
+    --space-xl: 2rem;     /* 32px */
+    --space-2xl: 3rem;    /* 48px */
+
+    /* Shapes */
+    --radius-sm: 0.25rem;  /* checkboxes */
+    --radius-md: 0.5rem;   /* inputs, buttons */
+    --radius-lg: 1rem;     /* cards, tables */
+    --radius-xl: 1.5rem;   /* dialogs, hero panels */
+    --radius-full: 9999px; /* badges, avatars */
+
+    /* Elevation */
+    --shadow-1: 0 1px 3px 0 rgb(15 23 42 / 0.04), 0 1px 2px -1px rgb(15 23 42 / 0.02);
+    --shadow-2: 0 4px 6px -1px rgb(15 23 42 / 0.06), 0 2px 4px -2px rgb(15 23 42 / 0.04);
+    --shadow-3: 0 20px 25px -5px rgb(15 23 42 / 0.08), 0 8px 10px -6px rgb(15 23 42 / 0.04);
+    --focus-ring: 0 0 0 3px rgb(15 118 110 / 0.15);
+
+    /* Layout */
+    --container-max: 80rem; /* 1280px */
+    --page-gutter: var(--space-md);
+    --control-height: 2.5rem; /* 40px buttons and inputs */
+}
+
+@media (min-width: 64rem) {
+    :root {
+        --page-gutter: var(--space-xl);
+    }
+}
