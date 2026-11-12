@@ -1,0 +1,269 @@
+/*
+ * Page frame: header, main navigation, content area, footer.
+ * Mobile first: the default rules are for phones; @media blocks add the wider layouts.
+ *   - phone:   brand + user in the top bar, navigation fixed at the bottom (thumb reach)
+ *   - desktop: navigation moves into the top bar next to the brand (64rem / 1024px)
+ */
+
+/* Icons: Material Symbols font. The text inside (e.g. "dashboard") is the icon name,
+   so every icon is aria-hidden and the visible label carries the meaning. */
+.icon {
+    font-family: "Material Symbols Outlined";
+    font-size: 1.25rem;
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    white-space: nowrap;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "liga";
+}
+
+.avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-secondary-soft);
+    color: var(--color-on-secondary-soft);
+    font-weight: var(--weight-semibold);
+}
+
+.avatar--primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+/* Header ------------------------------------------------------------------- */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: var(--space-sm) var(--page-gutter);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--color-text-strong);
+    font-size: var(--text-title);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+}
+
+.brand:hover {
+    color: var(--color-text-strong);
+}
+
+.brand__logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.brand__accent {
+    color: var(--color-primary);
+}
+
+/* User menu (right side of the header) */
+
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-left: auto;
+}
+
+/* On phones only the avatar and the logout icon fit. */
+.user-menu__info,
+.user-menu__logout-label {
+    display: none;
+}
+
+.user-menu__info {
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: var(--leading-tight);
+}
+
+.user-menu__name {
+    color: var(--color-text-strong);
+    font-weight: var(--weight-medium);
+}
+
+.user-menu__role {
+    color: var(--color-text-muted);
+    font-size: var(--text-body-sm);
+}
+
+.user-menu__logout {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--control-height);
+    padding: 0 var(--space-sm);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.user-menu__logout:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text-strong);
+}
+
+/* Main navigation: bottom bar on phones -------------------------------------- */
+
+.main-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding-bottom: env(safe-area-inset-bottom); /* iPhone home indicator */
+}
+
+.main-nav__list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.main-nav__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 3.5rem; /* large touch target */
+    padding: var(--space-sm) var(--space-xs);
+    color: var(--color-text-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+}
+
+.main-nav__link:hover {
+    color: var(--color-text-strong);
+}
+
+/* aria-current="page" marks the active link for screen readers AND styles it. */
+.main-nav__link[aria-current="page"] {
+    color: var(--color-primary);
+}
+
+/* Room for the fixed bottom bar, so it never covers the footer. */
+body {
+    padding-bottom: 4.5rem;
+}
+
+/* Content and footer --------------------------------------------------------- */
+
+main {
+    display: block;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: var(--space-lg) var(--page-gutter) var(--space-2xl);
+}
+
+.site-footer {
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--text-body-sm);
+}
+
+.site-footer__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: var(--space-lg) var(--page-gutter);
+}
+
+/* Tablet: show the user's name next to the avatar ---------------------------- */
+
+@media (min-width: 48rem) {
+    .user-menu__info {
+        display: flex;
+    }
+}
+
+/* Desktop: navigation moves into the header ---------------------------------- */
+
+@media (min-width: 64rem) {
+    body {
+        padding-bottom: 0;
+    }
+
+    .site-header__inner {
+        gap: var(--space-xl);
+        padding-block: var(--space-md);
+    }
+
+    .main-nav {
+        position: static;
+        padding-bottom: 0;
+        background: none;
+        border-top: 0;
+    }
+
+    .main-nav__list {
+        display: flex;
+        gap: var(--space-xs);
+    }
+
+    .main-nav__link {
+        flex-direction: row;
+        min-height: var(--control-height);
+        padding: 0 var(--space-md);
+        border-radius: var(--radius-md);
+        color: var(--color-text);
+        font-size: var(--text-body-lg);
+        font-weight: var(--weight-regular);
+    }
+
+    .main-nav__link .icon {
+        display: none; /* the design shows text-only links on desktop */
+    }
+
+    .main-nav__link:hover {
+        background: var(--color-surface-hover);
+    }
+
+    .main-nav__link[aria-current="page"] {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        font-weight: var(--weight-medium);
+    }
+
+    .user-menu__logout-label {
+        display: inline;
+    }
+
+    main {
+        padding-top: var(--space-xl);
+    }
+}

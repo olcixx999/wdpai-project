@@ -16,8 +16,16 @@ use Throwable;
  */
 final class View
 {
+    /** @var array<string, mixed> values available in every template (e.g. the current path) */
+    private array $shared = [];
+
     public function __construct(private readonly string $templatesPath)
     {
+    }
+
+    public function share(string $name, mixed $value): void
+    {
+        $this->shared[$name] = $value;
     }
 
     /** @param array<string, mixed> $data */
@@ -49,7 +57,7 @@ final class View
             throw new RuntimeException("Template not found: {$template}");
         }
 
-        extract($data, EXTR_SKIP);
+        extract([...$this->shared, ...$data], EXTR_SKIP);
         ob_start();
 
         try {

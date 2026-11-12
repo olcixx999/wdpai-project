@@ -27,8 +27,11 @@ $container->set(GroupRepositoryInterface::class, static fn (): GroupRepositoryIn
 $router = $container->get(Router::class);
 (require $root . '/config/routes.php')($router);
 
+$request = Request::fromGlobals();
+$container->get(View::class)->share('currentPath', $request->path());
+
 try {
-    $response = $router->dispatch(Request::fromGlobals());
+    $response = $router->dispatch($request);
 } catch (Throwable $exception) {
     $response = $container->get(ErrorHandler::class)->handle($exception);
 }
