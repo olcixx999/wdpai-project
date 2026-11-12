@@ -5,6 +5,8 @@
  * @var string $message
  */
 ?>
-<h1><?= $this->e($status) ?></h1>
-<p><?= $this->e($message) ?></p>
-<p><a href="/">Wróć na stronę główną</a></p>
+<section class="card empty-state">
+    <h1><?= $this->e($status) ?></h1>
+    <p><?= $this->e($message) ?></p>
+    <p><a class="btn btn--primary" href="/">Wróć na stronę główną</a></p>
+</section>

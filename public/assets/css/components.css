@@ -1,0 +1,462 @@
+/*
+ * Reusable UI components from the LinguaDesk design: page header, buttons, badges,
+ * cards, tables, form fields, alerts. Pages combine these classes instead of
+ * writing their own CSS, so each look is defined exactly once.
+ * Naming: BEM-like — .block, .block__element, .block--variant.
+ */
+
+/* Page header: title, subtitle and actions ------------------------------------ */
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+}
+
+.page-header__eyebrow {
+    margin-bottom: var(--space-xs);
+    color: var(--color-text-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.page-header__subtitle {
+    margin-top: var(--space-xs);
+    color: var(--color-text-muted);
+}
+
+.page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+}
+
+/* Buttons --------------------------------------------------------------------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    min-height: var(--control-height);
+    padding: 0 var(--space-md);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn--primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.btn--primary:hover {
+    background: var(--color-primary-hover);
+    color: var(--color-on-primary);
+}
+
+.btn--primary:active {
+    background: var(--color-primary-active);
+}
+
+.btn--secondary {
+    background: var(--color-secondary-soft);
+    color: var(--color-on-secondary-soft);
+}
+
+.btn--secondary:hover {
+    background: var(--color-secondary-soft-hover);
+    color: var(--color-on-secondary-soft);
+}
+
+.btn--outline {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+
+.btn--outline:hover {
+    background: var(--color-bg);
+    border-color: var(--color-border-strong);
+    color: var(--color-text-strong);
+}
+
+.btn--ghost {
+    background: transparent;
+    color: var(--color-primary);
+}
+
+.btn--ghost:hover {
+    background: var(--color-primary-soft);
+}
+
+.btn--danger {
+    background: var(--color-danger-soft);
+    border-color: var(--color-danger-border);
+    color: var(--color-danger-text);
+}
+
+.btn--block {
+    width: 100%;
+}
+
+/* Badges (status pills) ------------------------------------------------------- */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 1.5rem;
+    padding: 0.125rem 0.625rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+}
+
+.badge--primary {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary-border);
+    color: var(--color-primary);
+}
+
+.badge--success {
+    background: var(--color-success-soft);
+    border-color: var(--color-success-border);
+    color: var(--color-success-text);
+}
+
+.badge--warning {
+    background: var(--color-warning-soft);
+    border-color: var(--color-warning-border);
+    color: var(--color-warning-text);
+}
+
+.badge--danger {
+    background: var(--color-danger-soft);
+    border-color: var(--color-danger-border);
+    color: var(--color-danger-text);
+}
+
+/* Cards ----------------------------------------------------------------------- */
+
+.card {
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-1);
+}
+
+.card + .card {
+    margin-top: var(--space-lg);
+}
+
+.card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+
+.card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+}
+
+/* Label/value list, e.g. group details */
+.details {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.details dt {
+    color: var(--color-text-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.details dd {
+    margin-top: 2px;
+    color: var(--color-text-strong);
+    font-size: var(--text-body-lg);
+}
+
+@media (min-width: 48rem) {
+    .details {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Tables ---------------------------------------------------------------------- */
+
+.table-wrap {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-1);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.table caption {
+    padding: var(--space-md);
+    color: var(--color-text-muted);
+    font-size: var(--text-body-sm);
+    text-align: left;
+}
+
+.table th,
+.table td {
+    padding: var(--space-md);
+    border-bottom: 1px solid var(--color-surface-hover);
+    vertical-align: middle;
+}
+
+.table thead th {
+    background: var(--color-bg);
+    border-bottom-color: var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.table tbody th {
+    font-weight: var(--weight-medium);
+}
+
+.table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.table tbody tr:hover {
+    background: var(--color-bg);
+}
+
+.table__link {
+    color: var(--color-text-strong);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+}
+
+.table__link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.table__sub {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-regular);
+}
+
+/*
+ * .table--stack: on phones each row becomes a small card (the design's mobile lists).
+ * Every cell carries data-label="Column name", shown before the value via ::before,
+ * so the information stays understandable without the column headers.
+ */
+@media (max-width: 47.99rem) {
+    .table--stack thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .table--stack tr {
+        display: block;
+        padding: var(--space-sm) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .table--stack tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .table--stack th,
+    .table--stack td {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-md);
+        padding: var(--space-xs) var(--space-md);
+        border: 0;
+        text-align: right;
+    }
+
+    .table--stack tbody th {
+        text-align: left;
+    }
+
+    .table--stack td::before {
+        content: attr(data-label);
+        color: var(--color-text-muted);
+        font-size: var(--text-body-sm);
+        text-align: left;
+    }
+}
+
+/* Forms ----------------------------------------------------------------------- */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.field__label {
+    color: var(--color-text-strong);
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+}
+
+.field__required {
+    color: var(--color-danger-text);
+}
+
+.field__hint {
+    color: var(--color-text-muted);
+    font-size: var(--text-body-sm);
+}
+
+.field__error {
+    color: var(--color-danger-text);
+    font-size: var(--text-body-sm);
+    font-weight: var(--weight-medium);
+}
+
+.input,
+.select,
+.textarea {
+    width: 100%;
+    min-height: var(--control-height);
+    padding: var(--space-sm) 0.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text-strong);
+    font-size: var(--text-body-lg); /* 16px stops iOS from zooming into the field */
+}
+
+.input::placeholder,
+.textarea::placeholder {
+    color: var(--color-placeholder);
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+/* aria-invalid="true" is set on fields with an error: screen readers announce it too. */
+.input[aria-invalid="true"],
+.select[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+    border-color: var(--color-danger);
+}
+
+.checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+}
+
+.checkbox input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0.125rem 0 0;
+    accent-color: var(--color-primary);
+}
+
+/* Search bar: input + button side by side */
+.search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.search-bar .field {
+    flex: 1 1 16rem;
+}
+
+/* Alerts ---------------------------------------------------------------------- */
+
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: 0.875rem var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-hover);
+}
+
+.alert__title {
+    font-weight: var(--weight-semibold);
+}
+
+.alert--error {
+    background: var(--color-danger-soft);
+    border-color: var(--color-danger-border);
+    color: var(--color-danger-text);
+}
+
+.alert--success {
+    background: var(--color-success-soft);
+    border-color: var(--color-success-border);
+    color: var(--color-success-text);
+}
+
+/* Empty state */
+.empty-state {
+    padding: var(--space-xl) var(--space-md);
+    color: var(--color-text-muted);
+    text-align: center;
+}
