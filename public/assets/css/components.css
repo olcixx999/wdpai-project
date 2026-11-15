@@ -764,3 +764,123 @@ a.badge:hover {
         width: 100%;
     }
 }
+
+.alert--warning {
+    background: var(--color-warning-soft);
+    border-color: var(--color-warning-border);
+    color: var(--color-warning-text);
+}
+
+/* Tabs: links that filter a list; the active one has aria-current="page" ------ */
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.tabs__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--control-height);
+    padding: 0 var(--space-md);
+    border-radius: var(--radius-full);
+    background: var(--color-secondary-soft);
+    color: var(--color-on-secondary-soft);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+}
+
+.tabs__link:hover {
+    background: var(--color-secondary-soft-hover);
+    color: var(--color-on-secondary-soft);
+}
+
+.tabs__link[aria-current="page"] {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+/* Item list variant on a coloured background */
+.item-list__item--plain {
+    background: var(--color-surface);
+}
+
+/* Payment review card --------------------------------------------------------- */
+
+.review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.review__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-md);
+}
+
+.review__payer {
+    font-size: var(--text-body-lg);
+}
+
+.review__amount {
+    color: var(--color-text-strong);
+    font-size: var(--text-headline);
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+}
+
+.review__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--color-text-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.review__title,
+.review__proposal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.review__title {
+    color: var(--color-text-strong);
+}
+
+.review__proposal-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+}
+
+.review__rule {
+    color: var(--color-text-muted);
+    font-size: var(--text-body-sm);
+}
+
+.review__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+@media (max-width: 47.99rem) {
+    .review__actions .btn {
+        width: 100%;
+    }
+}

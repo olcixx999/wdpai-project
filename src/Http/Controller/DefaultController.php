@@ -32,7 +32,7 @@ final class DefaultController extends AppController
             'lessons' => $this->dashboard->todaysLessons(),
             'overdue' => $overdue,
             'overdueTotalCents' => array_sum(array_column($overdue, 'amountCents')),
-            'toReview' => $this->dashboard->paymentsToReview(),
+            'toReview' => $this->dashboard->paymentsToReview($today),
         ]);
     }
 }

@@ -17,8 +17,10 @@ use DateTimeImmutable;
  */
 final class DashboardService
 {
-    public function __construct(private readonly GroupRepositoryInterface $groups)
-    {
+    public function __construct(
+        private readonly GroupRepositoryInterface $groups,
+        private readonly PaymentReviewService $reviews,
+    ) {
     }
 
     /** @return array{groups: int, students: int} */
@@ -66,9 +68,9 @@ final class DashboardService
         );
     }
 
-    /** Sample number until the payment import exists. */
-    public function paymentsToReview(): int
+    /** Same queue as the "Płatności do sprawdzenia" page, so the numbers always agree. */
+    public function paymentsToReview(DateTimeImmutable $today): int
     {
-        return 3;
+        return count($this->reviews->pending($today));
     }
 }
