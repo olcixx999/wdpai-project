@@ -11,6 +11,7 @@ use App\Http\Controller\StudentController;
 return static function (Router $router): void {
     $router->get('/', DefaultController::class, 'index');
     $router->get('/students', StudentController::class, 'index');
+    $router->get('/students/new', StudentController::class, 'create');
     $router->get('/groups', GroupController::class, 'index');
     $router->get('/groups/{id}', GroupController::class, 'show');
     $router->get('/login', SecurityController::class, 'login');

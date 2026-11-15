@@ -37,4 +37,33 @@ final class StudentController extends AppController
             'today' => new DateTimeImmutable('today'),
         ]);
     }
+
+    /**
+     * GET /students/new — the empty form.
+     * Saving (POST /students with validation) comes in lab 6, live parent search in lab 11.
+     */
+    public function create(Request $request): Response
+    {
+        $groupOptions = [];
+        foreach ($this->groups->search() as $group) {
+            // Full groups are not offered at all, so nobody can pick one by mistake.
+            if ($group->freeSeats() > 0) {
+                $groupOptions[$group->id] = sprintf('%s (wolne miejsca: %d)', $group->name, $group->freeSeats());
+            }
+        }
+
+        return $this->render('students/create', [
+            'pageTitle' => 'Dodaj ucznia',
+            'groupOptions' => $groupOptions,
+            // Keys match the CHECK constraint on guardianship.relation.
+            'relations' => [
+                'mother' => 'Matka',
+                'father' => 'Ojciec',
+                'legal_guardian' => 'Opiekun prawny',
+                'other' => 'Inna osoba',
+            ],
+            'old' => [],
+            'errors' => [],
+        ]);
+    }
 }

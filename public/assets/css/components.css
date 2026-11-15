@@ -686,3 +686,81 @@ a.badge:hover {
 .search-bar .search-bar__filter {
     flex: 0 1 16rem;
 }
+
+/* Long forms: sections, a two-column grid and the action bar ----------------- */
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-width: 0; /* fieldsets otherwise refuse to shrink on narrow screens */
+    margin: 0;
+    padding: 0 0 var(--space-lg);
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.form-section__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md); /* a legend is not a flex item, so the gap above does not apply */
+    padding: 0;
+    color: var(--color-text-strong);
+    font-size: var(--text-title);
+    font-weight: var(--weight-semibold);
+}
+
+.form-section__intro {
+    color: var(--color-text-muted);
+}
+
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: var(--text-body);
+}
+
+.form-grid {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+}
+
+.form-actions__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+@media (min-width: 48rem) {
+    .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-md) var(--space-lg);
+    }
+}
+
+@media (max-width: 47.99rem) {
+    /* On phones the main button comes first and both fill the width (thumb reach). */
+    .form-actions__buttons {
+        flex-direction: column-reverse;
+        width: 100%;
+    }
+
+    .form-actions__buttons .btn {
+        width: 100%;
+    }
+}
