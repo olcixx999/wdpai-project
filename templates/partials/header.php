@@ -19,10 +19,7 @@ $isActive = static fn (string $href): bool => $href === '/'
 <a class="skip-link" href="#main">Przejdź do treści</a>
 <header class="site-header">
     <div class="site-header__inner">
-        <a class="brand" href="/">
-            <span class="brand__logo" aria-hidden="true"><span class="icon">school</span></span>
-            <span class="brand__name">Lingua<span class="brand__accent">Desk</span></span>
-        </a>
+        <?= $this->partial('brand', ['href' => '/']) ?>
 
         <nav class="main-nav" aria-label="Główna nawigacja">
             <ul class="main-nav__list">

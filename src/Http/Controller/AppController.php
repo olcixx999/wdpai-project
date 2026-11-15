@@ -20,6 +20,12 @@ abstract class AppController
     /** @param array<string, mixed> $data */
     protected function render(string $page, array $data = [], int $status = 200): Response
     {
-        return new Response($this->view->render($page, $data), $status);
+        return new Response($this->view->render($page, $data, $this->layout()), $status);
+    }
+
+    /** Layout template for this controller's pages; controllers override it when needed. */
+    protected function layout(): string
+    {
+        return 'layout';
     }
 }

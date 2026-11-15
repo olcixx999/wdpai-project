@@ -267,3 +267,99 @@ main {
         padding-top: var(--space-xl);
     }
 }
+
+/* Login page (layout-auth.php): logo on top, one centred card ---------------- */
+
+.auth-page {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0; /* no bottom navigation before login */
+}
+
+.auth-header {
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: var(--space-md) var(--page-gutter);
+}
+
+.auth-main {
+    flex: 1;
+    width: 100%;
+    max-width: 30rem;
+    padding-top: var(--space-md);
+}
+
+.auth-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-3);
+}
+
+.auth-card__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    text-align: center;
+}
+
+.auth-card__logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: var(--space-sm);
+    border-radius: var(--radius-lg);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.auth-card__logo .icon {
+    font-size: 1.75rem;
+}
+
+.auth-card__name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--color-text-strong);
+    font-size: var(--text-headline);
+    font-weight: var(--weight-semibold);
+}
+
+.auth-card__tagline,
+.auth-card__intro {
+    color: var(--color-text-muted);
+}
+
+.auth-card__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+@media (min-width: 48rem) {
+    .auth-main {
+        padding-top: var(--space-xl);
+    }
+
+    .auth-card {
+        padding: var(--space-xl) var(--space-2xl);
+    }
+
+    .auth-card h1 {
+        font-size: var(--text-headline);
+    }
+}

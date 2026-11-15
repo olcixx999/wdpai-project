@@ -5,9 +5,12 @@ declare(strict_types=1);
 use App\Core\Routing\Router;
 use App\Http\Controller\DefaultController;
 use App\Http\Controller\GroupController;
+use App\Http\Controller\SecurityController;
 
 return static function (Router $router): void {
     $router->get('/', DefaultController::class, 'index');
     $router->get('/groups', GroupController::class, 'index');
     $router->get('/groups/{id}', GroupController::class, 'show');
+    $router->get('/login', SecurityController::class, 'login');
+    $router->post('/login', SecurityController::class, 'authenticate');
 };
