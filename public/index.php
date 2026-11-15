@@ -8,6 +8,7 @@ declare(strict_types=1);
 use App\Core\Config;
 use App\Core\Container;
 use App\Core\ErrorHandler;
+use App\Core\Formatter;
 use App\Core\Http\Request;
 use App\Core\Routing\Router;
 use App\Core\View;
@@ -15,6 +16,9 @@ use App\Repository\GroupRepositoryInterface;
 use App\Repository\InMemoryGroupRepository;
 
 $root = dirname(__DIR__);
+
+// The school works in Polish time; dates like "today" and due dates depend on it.
+date_default_timezone_set('Europe/Warsaw');
 
 require $root . '/vendor/autoload.php';
 
@@ -29,6 +33,7 @@ $router = $container->get(Router::class);
 
 $request = Request::fromGlobals();
 $container->get(View::class)->share('currentPath', $request->path());
+$container->get(View::class)->share('format', $container->get(Formatter::class));
 
 try {
     $response = $router->dispatch($request);

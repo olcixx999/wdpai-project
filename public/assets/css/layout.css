@@ -14,6 +14,7 @@
     font-style: normal;
     line-height: 1;
     letter-spacing: normal;
+    text-transform: none; /* the icon name must stay lowercase, even inside uppercase labels */
     white-space: nowrap;
     direction: ltr;
     -webkit-font-smoothing: antialiased;
@@ -361,5 +362,23 @@ main {
 
     .auth-card h1 {
         font-size: var(--text-headline);
+    }
+}
+
+/* Two columns side by side on desktop (dashboard: lessons | payments) -------- */
+
+.split {
+    display: grid;
+    gap: var(--space-lg);
+}
+
+.split > .card + .card {
+    margin-top: 0; /* the grid gap already separates them */
+}
+
+@media (min-width: 64rem) {
+    .split {
+        grid-template-columns: 3fr 2fr;
+        align-items: start;
     }
 }
