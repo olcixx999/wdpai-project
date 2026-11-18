@@ -46,7 +46,7 @@ $container->get(View::class)->share('flash', $container->get(Flash::class));
 try {
     $response = $router->dispatch($request);
 } catch (Throwable $exception) {
-    $response = $container->get(ErrorHandler::class)->handle($exception);
+    $response = $container->get(ErrorHandler::class)->handle($exception, $request);
 }
 
 $response->send();
