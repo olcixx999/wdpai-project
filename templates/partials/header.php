@@ -37,6 +37,7 @@ $isActive = static fn (string $href): bool => $href === '/'
 
         <?php /* Placeholder user until login exists (lab 9). */ ?>
         <div class="user-menu">
+            <?= $this->partial('theme-toggle') ?>
             <div class="user-menu__info">
                 <span class="user-menu__name">Anna Nowak</span>
                 <span class="user-menu__role">Sekretariat</span>
