@@ -278,6 +278,10 @@ main {
 }
 
 .auth-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
     width: 100%;
     max-width: var(--container-max);
     margin: 0 auto;

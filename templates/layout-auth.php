@@ -16,6 +16,7 @@
     <a class="skip-link" href="#main">Przejdź do treści</a>
     <header class="auth-header">
         <?= $this->partial('brand', ['href' => '/login']) ?>
+        <?= $this->partial('theme-toggle') ?>
     </header>
 
     <main id="main" class="auth-main">

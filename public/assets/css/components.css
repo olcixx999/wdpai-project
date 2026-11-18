@@ -884,3 +884,28 @@ a.badge:hover {
         width: 100%;
     }
 }
+
+/* Icon-only button (e.g. theme switch). The text label is visually hidden, not missing. */
+.icon-button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-height);
+    height: var(--control-height);
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.icon-button:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text-strong);
+}
+
+.icon-button[hidden] {
+    display: none; /* display above would otherwise override the hidden attribute */
+}
