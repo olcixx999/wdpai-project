@@ -913,3 +913,11 @@ a.badge:hover {
 .icon-button[hidden] {
     display: none; /* display above would otherwise override the hidden attribute */
 }
+
+/* Flash messages above the page content */
+.flash {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}

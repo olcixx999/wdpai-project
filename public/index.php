@@ -8,9 +8,11 @@ declare(strict_types=1);
 use App\Core\Config;
 use App\Core\Container;
 use App\Core\ErrorHandler;
+use App\Core\Flash;
 use App\Core\Formatter;
 use App\Core\Http\Request;
 use App\Core\Routing\Router;
+use App\Core\Session;
 use App\Core\View;
 use App\Repository\GroupRepositoryInterface;
 use App\Repository\InMemoryGroupRepository;
@@ -34,9 +36,12 @@ $container->set(StudentRepositoryInterface::class, static fn (): StudentReposito
 $router = $container->get(Router::class);
 (require $root . '/config/routes.php')($router);
 
+$container->get(Session::class)->start();
+
 $request = Request::fromGlobals();
 $container->get(View::class)->share('currentPath', $request->path());
 $container->get(View::class)->share('format', $container->get(Formatter::class));
+$container->get(View::class)->share('flash', $container->get(Flash::class));
 
 try {
     $response = $router->dispatch($request);
