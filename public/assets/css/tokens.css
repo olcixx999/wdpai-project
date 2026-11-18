@@ -1,8 +1,8 @@
 /*
  * Design tokens: every colour, size and spacing value used by the UI, in one place.
  * Taken from the LinguaDesk design (Stitch/Figma, DESIGN.md).
- * Other stylesheets use only these variables, never raw values, so a dark theme (lab 5)
- * only has to redefine this file's colours.
+ * Other stylesheets use only these variables, never raw values, so the dark theme
+ * (bottom of this file) only redefines the colours: no other CSS file knows about themes.
  *
  * Breakpoints (CSS variables cannot be used inside @media, so they are listed here):
  *   tablet  48rem  (768px)
@@ -10,6 +10,9 @@
  */
 
 :root {
+    /* Tells the browser which theme its own parts use (form controls, date picker, scrollbars). */
+    color-scheme: light;
+
     /* Brand: deep teal */
     --color-primary: #0f766e;
     --color-primary-hover: #115e59;
@@ -101,4 +104,59 @@
     :root {
         --page-gutter: var(--space-xl);
     }
+}
+
+/*
+ * Dark theme: the same token names with dark values.
+ * Active when <html data-theme="dark">. The script in <head> sets that attribute
+ * from the saved choice (localStorage) or, without one, from the system setting
+ * (prefers-color-scheme). Without JavaScript the page stays light.
+ *
+ * Contrast: every text colour below keeps at least 4.5:1 (WCAG AA) on the backgrounds
+ * it is used on. In the dark the teal is lighter, so buttons get dark text on it.
+ */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-primary: #2dd4bf;
+    --color-primary-hover: #5eead4;
+    --color-primary-active: #99f6e4;
+    --color-primary-soft: #0d3b3a;
+    --color-primary-border: #115e59;
+    --color-on-primary: #042f2e;
+
+    --color-secondary-soft: #1e3a5f;
+    --color-secondary-soft-hover: #25466f;
+    --color-on-secondary-soft: #dbeafe;
+
+    --color-bg: #0b1120;
+    --color-surface: #162032;
+    --color-surface-hover: #1f2b40;
+    --color-border: #2a374d;
+    --color-border-strong: #475569;
+    --color-text-strong: #f8fafc;
+    --color-text: #e2e8f0;
+    --color-text-muted: #9aa8bd;
+    --color-placeholder: #8391a7;
+
+    --color-success: #34d399;
+    --color-success-soft: #0b2e24;
+    --color-success-border: #065f46;
+    --color-success-text: #6ee7b7;
+
+    --color-warning: #fbbf24;
+    --color-warning-soft: #2e2106;
+    --color-warning-border: #78450d;
+    --color-warning-text: #fcd34d;
+
+    --color-danger: #f87171;
+    --color-danger-soft: #3a1418;
+    --color-danger-border: #7f1d1d;
+    --color-danger-text: #fca5a5;
+
+    /* Shadows hardly show on a dark background, so they are stronger. */
+    --shadow-1: 0 1px 3px 0 rgb(0 0 0 / 0.4);
+    --shadow-2: 0 4px 6px -1px rgb(0 0 0 / 0.45);
+    --shadow-3: 0 20px 25px -5px rgb(0 0 0 / 0.5);
+    --focus-ring: 0 0 0 3px rgb(45 212 191 / 0.35);
 }
