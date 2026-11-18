@@ -15,8 +15,8 @@ use App\Core\Routing\Router;
 use App\Core\Session;
 use App\Core\View;
 use App\Repository\GroupRepositoryInterface;
-use App\Repository\InMemoryGroupRepository;
 use App\Repository\InMemoryStudentRepository;
+use App\Repository\PdoGroupRepository;
 use App\Repository\StudentRepositoryInterface;
 
 $root = dirname(__DIR__);
@@ -30,7 +30,7 @@ $container = new Container();
 $container->set(Container::class, static fn (): Container => $container);
 $container->set(Config::class, static fn (): Config => Config::fromEnvironment());
 $container->set(View::class, static fn (): View => new View($root . '/templates'));
-$container->set(GroupRepositoryInterface::class, static fn (): GroupRepositoryInterface => new InMemoryGroupRepository());
+$container->set(GroupRepositoryInterface::class, static fn (): GroupRepositoryInterface => $container->get(PdoGroupRepository::class));
 $container->set(StudentRepositoryInterface::class, static fn (): StudentRepositoryInterface => new InMemoryStudentRepository());
 
 $router = $container->get(Router::class);
