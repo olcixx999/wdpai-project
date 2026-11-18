@@ -66,6 +66,28 @@ final class PdoStudentRepository extends PdoRepository implements StudentReposit
         return array_map($this->toSummary(...), $rows);
     }
 
+    public function add(int $personId, int $billingProfileId, DateTimeImmutable $enrolledAt): void
+    {
+        $this->execute(
+            'INSERT INTO student (person_id, billing_profile_id, enrolled_at) VALUES (:person, :profile, :enrolled_at)',
+            ['person' => $personId, 'profile' => $billingProfileId, 'enrolled_at' => $enrolledAt->format('Y-m-d')],
+        );
+    }
+
+    public function addGuardian(int $studentId, int $guardianId, string $relation, DateTimeImmutable $validFrom): void
+    {
+        $this->execute(
+            'INSERT INTO guardianship (guardian_id, student_id, relation, valid_from)
+             VALUES (:guardian, :student, :relation, :valid_from)',
+            [
+                'guardian' => $guardianId,
+                'student' => $studentId,
+                'relation' => $relation,
+                'valid_from' => $validFrom->format('Y-m-d'),
+            ],
+        );
+    }
+
     /** @param array<string, mixed> $row */
     private function toSummary(array $row): StudentSummary
     {

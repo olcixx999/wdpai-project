@@ -14,7 +14,11 @@ use App\Core\Http\Request;
 use App\Core\Routing\Router;
 use App\Core\Session;
 use App\Core\View;
+use App\Repository\BillingProfileRepositoryInterface;
 use App\Repository\GroupRepositoryInterface;
+use App\Repository\PdoBillingProfileRepository;
+use App\Repository\PdoPersonRepository;
+use App\Repository\PersonRepositoryInterface;
 use App\Repository\PdoGroupRepository;
 use App\Repository\PdoStudentRepository;
 use App\Repository\StudentRepositoryInterface;
@@ -32,6 +36,8 @@ $container->set(Config::class, static fn (): Config => Config::fromEnvironment()
 $container->set(View::class, static fn (): View => new View($root . '/templates'));
 $container->set(GroupRepositoryInterface::class, static fn (): GroupRepositoryInterface => $container->get(PdoGroupRepository::class));
 $container->set(StudentRepositoryInterface::class, static fn (): StudentRepositoryInterface => $container->get(PdoStudentRepository::class));
+$container->set(PersonRepositoryInterface::class, static fn (): PersonRepositoryInterface => $container->get(PdoPersonRepository::class));
+$container->set(BillingProfileRepositoryInterface::class, static fn (): BillingProfileRepositoryInterface => $container->get(PdoBillingProfileRepository::class));
 
 $router = $container->get(Router::class);
 (require $root . '/config/routes.php')($router);

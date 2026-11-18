@@ -34,6 +34,25 @@ abstract class PdoRepository
         return $statement->fetchAll();
     }
 
+    /** @param array<string, scalar|null> $params */
+    protected function execute(string $sql, array $params = []): void
+    {
+        $this->pdo()->prepare($sql)->execute($params);
+    }
+
+    /**
+     * Runs an INSERT ... RETURNING id and gives back the new id.
+     *
+     * @param array<string, scalar|null> $params
+     */
+    protected function insertReturningId(string $sql, array $params): int
+    {
+        $statement = $this->pdo()->prepare($sql);
+        $statement->execute($params);
+
+        return (int) $statement->fetchColumn();
+    }
+
     /**
      * Turns user search text into an ILIKE pattern "%text%".
      * % and _ typed by the user are escaped, so they are searched for literally

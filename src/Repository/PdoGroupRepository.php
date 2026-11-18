@@ -52,6 +52,14 @@ final class PdoGroupRepository extends PdoRepository implements GroupRepositoryI
         return $rows === [] ? null : $this->toGroup($rows[0]);
     }
 
+    public function enroll(int $groupId, int $studentId, DateTimeImmutable $enrolledOn): void
+    {
+        $this->execute(
+            'INSERT INTO enrollment (group_id, student_id, enrolled_on) VALUES (:group_id, :student, :enrolled_on)',
+            ['group_id' => $groupId, 'student' => $studentId, 'enrolled_on' => $enrolledOn->format('Y-m-d')],
+        );
+    }
+
     /**
      * @param list<array<string, mixed>> $rows
      * @return list<Group>
