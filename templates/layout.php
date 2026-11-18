@@ -16,6 +16,7 @@
     <?= $this->partial('header') ?>
 
     <main id="main">
+        <?= $this->partial('flash') ?>
         <?= $content ?>
     </main>
 

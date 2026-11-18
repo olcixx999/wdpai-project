@@ -14,12 +14,14 @@ final class Request
     /**
      * @param array<string, mixed> $query
      * @param array<string, mixed> $body
+     * @param array<string, string> $headers lower-case names, e.g. 'accept'
      */
     public function __construct(
         private readonly string $method,
         private readonly string $path,
         private readonly array $query = [],
         private readonly array $body = [],
+        private readonly array $headers = [],
     ) {
     }
 
@@ -32,6 +34,7 @@ final class Request
             is_string($path) && $path !== '' ? $path : '/',
             $_GET,
             $_POST,
+            ['accept' => (string) ($_SERVER['HTTP_ACCEPT'] ?? '')],
         );
     }
 
@@ -51,6 +54,17 @@ final class Request
         $value = $this->query[$key] ?? $default;
 
         return is_string($value) ? trim($value) : $default;
+    }
+
+    public function header(string $name): string
+    {
+        return $this->headers[strtolower($name)] ?? '';
+    }
+
+    /** True for fetch() calls that ask for JSON ("Accept: application/json"), false for normal page loads. */
+    public function wantsJson(): bool
+    {
+        return str_contains($this->header('Accept'), 'application/json');
     }
 
     /** Form field from a POST body. */

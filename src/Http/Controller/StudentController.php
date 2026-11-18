@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controller;
 
+use App\Core\Flash;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\View;
+use App\Http\Form\NewStudentForm;
 use App\Repository\GroupRepositoryInterface;
 use App\Repository\StudentRepositoryInterface;
 use DateTimeImmutable;
@@ -17,6 +19,8 @@ final class StudentController extends AppController
         View $view,
         private readonly StudentRepositoryInterface $students,
         private readonly GroupRepositoryInterface $groups,
+        private readonly NewStudentForm $form,
+        private readonly Flash $flash,
     ) {
         parent::__construct($view);
     }
@@ -38,32 +42,42 @@ final class StudentController extends AppController
         ]);
     }
 
-    /**
-     * GET /students/new — the empty form.
-     * Saving (POST /students with validation) comes in lab 6, live parent search in lab 11.
-     */
+    /** GET /students/new — the form; after a failed POST it shows the typed values and errors. */
     public function create(Request $request): Response
     {
-        $groupOptions = [];
-        foreach ($this->groups->search() as $group) {
-            // Full groups are not offered at all, so nobody can pick one by mistake.
-            if ($group->freeSeats() > 0) {
-                $groupOptions[$group->id] = sprintf('%s (wolne miejsca: %d)', $group->name, $group->freeSeats());
-            }
-        }
-
         return $this->render('students/create', [
             'pageTitle' => 'Dodaj ucznia',
-            'groupOptions' => $groupOptions,
-            // Keys match the CHECK constraint on guardianship.relation.
-            'relations' => [
-                'mother' => 'Matka',
-                'father' => 'Ojciec',
-                'legal_guardian' => 'Opiekun prawny',
-                'other' => 'Inna osoba',
-            ],
-            'old' => [],
-            'errors' => [],
+            'groupOptions' => $this->form->groupOptions(),
+            'relations' => NewStudentForm::RELATIONS,
+            'old' => $this->flash->recall('old'),
+            'errors' => $this->flash->recall('errors'),
         ]);
+    }
+
+    /**
+     * POST /students — Post/Redirect/Get: this action never renders HTML, it always redirects.
+     * Refreshing the next page therefore never sends the form a second time.
+     */
+    public function store(Request $request): Response
+    {
+        $result = $this->form->validate($request, new DateTimeImmutable('today'));
+
+        if (!$result->isValid()) {
+            $this->flash->error('Formularz zawiera błędy. Popraw zaznaczone pola.');
+            $this->flash->remember('old', $result->values);
+            $this->flash->remember('errors', $result->errors);
+
+            return Response::redirect('/students/new');
+        }
+
+        // Lab 8: a StudentService saves the guardian, the student and the enrollment
+        // in one database transaction. Until then a valid form is only confirmed.
+        $this->flash->success(sprintf(
+            'Dane ucznia %s %s są poprawne. Zapis do bazy danych zostanie dodany w lab 8.',
+            $result->values['first_name'],
+            $result->values['last_name'],
+        ));
+
+        return Response::redirect('/students');
     }
 }

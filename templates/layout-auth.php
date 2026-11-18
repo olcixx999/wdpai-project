@@ -20,6 +20,7 @@
     </header>
 
     <main id="main" class="auth-main">
+        <?= $this->partial('flash') ?>
         <?= $content ?>
     </main>
 
