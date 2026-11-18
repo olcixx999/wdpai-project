@@ -2,9 +2,13 @@
 /**
  * @var \App\Core\View $this
  * @var string $email value typed before a failed attempt (the password is never sent back)
- * @var string|null $error generic login error
+ * @var string|null $error generic login error (wrong e-mail or password)
+ * @var array<string, string> $errors per-field errors (empty field, not an e-mail)
  */
-$hasError = $error !== null;
+// Links a field to its own error, or to the generic alert, so screen readers read the reason.
+$describedBy = static fn (string $field): ?string => isset($errors[$field])
+    ? $field . '-error'
+    : ($error !== null ? 'login-error' : null);
 ?>
 <section class="auth-card" aria-labelledby="login-title">
     <div class="auth-card__brand">
@@ -16,7 +20,7 @@ $hasError = $error !== null;
     <h1 id="login-title">Zaloguj się</h1>
     <p class="auth-card__intro">Wprowadź swoje dane, aby uzyskać dostęp do panelu sekretariatu, lektora lub rodzica.</p>
 
-    <?php if ($hasError): ?>
+    <?php if ($error !== null): ?>
         <?php /* role="alert": screen readers read the message as soon as the page loads. */ ?>
         <div class="alert alert--error" role="alert" id="login-error">
             <span class="icon" aria-hidden="true">error</span>
@@ -34,8 +38,11 @@ $hasError = $error !== null;
                 <span class="icon" aria-hidden="true">mail</span>
                 <input class="input" type="email" id="email" name="email" value="<?= $this->e($email) ?>"
                     autocomplete="username" required maxlength="254"
-                    <?= $hasError ? 'aria-invalid="true" aria-describedby="login-error"' : '' ?>>
+                    <?= $describedBy('email') !== null ? 'aria-invalid="true" aria-describedby="' . $describedBy('email') . '"' : '' ?>>
             </div>
+            <?php if (isset($errors['email'])): ?>
+                <p class="field__error" id="email-error"><?= $this->e($errors['email']) ?></p>
+            <?php endif; ?>
         </div>
 
         <div class="field">
@@ -44,8 +51,11 @@ $hasError = $error !== null;
                 <span class="icon" aria-hidden="true">lock</span>
                 <input class="input" type="password" id="password" name="password"
                     autocomplete="current-password" required
-                    <?= $hasError ? 'aria-invalid="true" aria-describedby="login-error"' : '' ?>>
+                    <?= $describedBy('password') !== null ? 'aria-invalid="true" aria-describedby="' . $describedBy('password') . '"' : '' ?>>
             </div>
+            <?php if (isset($errors['password'])): ?>
+                <p class="field__error" id="password-error"><?= $this->e($errors['password']) ?></p>
+            <?php endif; ?>
         </div>
 
         <button class="btn btn--primary btn--block btn--lg" type="submit">
