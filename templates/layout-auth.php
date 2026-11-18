@@ -1,0 +1,27 @@
+<?php
+/**
+ * Frame for pages shown before login: only the logo, no navigation or user menu.
+ *
+ * @var \App\Core\View $this
+ * @var string $pageTitle
+ * @var string $content rendered page body
+ */
+?>
+<!doctype html>
+<html lang="pl">
+<head>
+    <?= $this->partial('head', ['pageTitle' => $pageTitle]) ?>
+</head>
+<body class="auth-page">
+    <a class="skip-link" href="#main">Przejdź do treści</a>
+    <header class="auth-header">
+        <?= $this->partial('brand', ['href' => '/login']) ?>
+    </header>
+
+    <main id="main" class="auth-main">
+        <?= $content ?>
+    </main>
+
+    <?= $this->partial('footer') ?>
+</body>
+</html>

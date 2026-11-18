@@ -1,5 +1,7 @@
 <?php
 /**
+ * Main application frame: header with navigation, content, footer.
+ *
  * @var \App\Core\View $this
  * @var string $pageTitle
  * @var string $content rendered page body
@@ -8,9 +10,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $this->e($pageTitle) ?> · Szkoła językowa</title>
+    <?= $this->partial('head', ['pageTitle' => $pageTitle]) ?>
 </head>
 <body>
     <?= $this->partial('header') ?>

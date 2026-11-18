@@ -1,0 +1,81 @@
+<?php
+/**
+ * @var \App\Core\View $this
+ * @var array<int, string> $groupOptions group id => "name (free seats)"
+ * @var array<string, string> $relations
+ * @var array<string, string> $old values typed before a failed submit (lab 6)
+ * @var array<string, string> $errors field name => message (lab 6)
+ */
+$field = fn (string $name, string $label, array $options = []): string => $this->partial('field', [
+    'name' => $name,
+    'label' => $label,
+    'value' => $old[$name] ?? '',
+    'error' => $errors[$name] ?? null,
+    ...$options,
+]);
+?>
+<a class="back-link" href="/students">← Wróć do listy uczniów</a>
+
+<header class="page-header">
+    <div>
+        <h1>Dodaj ucznia</h1>
+        <p class="page-header__subtitle">Wpisz dane opiekuna i ucznia, a potem wybierz grupę.</p>
+    </div>
+</header>
+
+<form class="card form" method="post" action="/students" novalidate>
+    <fieldset class="form-section">
+        <legend class="form-section__title"><span class="step-badge" aria-hidden="true">1</span> Rodzic / opiekun</legend>
+        <p class="form-section__intro">
+            Jeśli rodzic ma już w szkole inne dziecko, użyj tego samego e-maila — nie powstanie drugi profil.
+            Pomiń tę część dla ucznia pełnoletniego.
+        </p>
+        <div class="form-grid">
+            <?= $field('guardian_first_name', 'Imię opiekuna', ['attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
+            <?= $field('guardian_last_name', 'Nazwisko opiekuna', ['attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
+            <?= $field('guardian_email', 'E-mail opiekuna', ['type' => 'email', 'attrs' => ['autocomplete' => 'off', 'maxlength' => 254]]) ?>
+            <?= $field('guardian_phone', 'Telefon opiekuna', ['type' => 'tel', 'hint' => 'Np. 500 000 011', 'attrs' => ['autocomplete' => 'off', 'maxlength' => 20]]) ?>
+            <?= $field('guardian_relation', 'Relacja z uczniem', ['type' => 'select', 'options' => $relations]) ?>
+        </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend class="form-section__title"><span class="step-badge" aria-hidden="true">2</span> Dane ucznia</legend>
+        <div class="form-grid">
+            <?= $field('first_name', 'Imię', ['required' => true, 'attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
+            <?= $field('last_name', 'Nazwisko', ['required' => true, 'attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
+            <?= $field('date_of_birth', 'Data urodzenia', ['type' => 'date', 'required' => true, 'hint' => 'Na tej podstawie system liczy wiek i pełnoletność.']) ?>
+            <?= $field('email', 'E-mail ucznia', ['type' => 'email', 'hint' => 'Tylko dla ucznia pełnoletniego.', 'attrs' => ['autocomplete' => 'off', 'maxlength' => 254]]) ?>
+        </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend class="form-section__title"><span class="step-badge" aria-hidden="true">3</span> Grupa</legend>
+        <div class="form-grid">
+            <?= $field('group_id', 'Grupa', ['type' => 'select', 'required' => true, 'options' => $groupOptions, 'hint' => 'Pełne grupy nie są dostępne.']) ?>
+        </div>
+
+        <div class="checkbox">
+            <input type="checkbox" id="consent" name="consent" value="1" required
+                <?= isset($old['consent']) ? 'checked' : '' ?>
+                <?= isset($errors['consent']) ? 'aria-invalid="true" aria-describedby="consent-error"' : '' ?>>
+            <label for="consent">
+                Zgoda na regulamin i przetwarzanie danych osobowych (RODO)
+                <span class="field__required" aria-hidden="true">*</span>
+            </label>
+        </div>
+        <?php if (isset($errors['consent'])): ?>
+            <p class="field__error" id="consent-error"><?= $this->e($errors['consent']) ?></p>
+        <?php endif; ?>
+    </fieldset>
+
+    <div class="form-actions">
+        <p class="field__hint"><span class="field__required" aria-hidden="true">*</span> Pola wymagane.</p>
+        <div class="form-actions__buttons">
+            <a class="btn btn--outline" href="/students">Anuluj</a>
+            <button class="btn btn--primary" type="submit">
+                <span class="icon" aria-hidden="true">check</span> Zapisz ucznia
+            </button>
+        </div>
+    </div>
+</form>

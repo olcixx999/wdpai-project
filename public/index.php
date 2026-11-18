@@ -8,13 +8,19 @@ declare(strict_types=1);
 use App\Core\Config;
 use App\Core\Container;
 use App\Core\ErrorHandler;
+use App\Core\Formatter;
 use App\Core\Http\Request;
 use App\Core\Routing\Router;
 use App\Core\View;
 use App\Repository\GroupRepositoryInterface;
 use App\Repository\InMemoryGroupRepository;
+use App\Repository\InMemoryStudentRepository;
+use App\Repository\StudentRepositoryInterface;
 
 $root = dirname(__DIR__);
+
+// The school works in Polish time; dates like "today" and due dates depend on it.
+date_default_timezone_set('Europe/Warsaw');
 
 require $root . '/vendor/autoload.php';
 
@@ -23,12 +29,17 @@ $container->set(Container::class, static fn (): Container => $container);
 $container->set(Config::class, static fn (): Config => Config::fromEnvironment());
 $container->set(View::class, static fn (): View => new View($root . '/templates'));
 $container->set(GroupRepositoryInterface::class, static fn (): GroupRepositoryInterface => new InMemoryGroupRepository());
+$container->set(StudentRepositoryInterface::class, static fn (): StudentRepositoryInterface => new InMemoryStudentRepository());
 
 $router = $container->get(Router::class);
 (require $root . '/config/routes.php')($router);
 
+$request = Request::fromGlobals();
+$container->get(View::class)->share('currentPath', $request->path());
+$container->get(View::class)->share('format', $container->get(Formatter::class));
+
 try {
-    $response = $router->dispatch(Request::fromGlobals());
+    $response = $router->dispatch($request);
 } catch (Throwable $exception) {
     $response = $container->get(ErrorHandler::class)->handle($exception);
 }
