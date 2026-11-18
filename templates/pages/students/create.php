@@ -57,7 +57,7 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
 
         <div class="checkbox">
             <input type="checkbox" id="consent" name="consent" value="1" required
-                <?= isset($old['consent']) ? 'checked' : '' ?>
+                <?= ($old['consent'] ?? '') === '1' ? 'checked' : '' ?>
                 <?= isset($errors['consent']) ? 'aria-invalid="true" aria-describedby="consent-error"' : '' ?>>
             <label for="consent">
                 Zgoda na regulamin i przetwarzanie danych osobowych (RODO)

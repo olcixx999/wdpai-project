@@ -45,7 +45,7 @@ final class StudentSummary
     /** Age is always derived from the date of birth, never stored (it changes every year). */
     public function age(DateTimeImmutable $today): ?int
     {
-        return $this->dateOfBirth?->diff($today)->y;
+        return $this->dateOfBirth === null ? null : Adulthood::ageOn($this->dateOfBirth, $today);
     }
 
     public function isInGroup(int $groupId): bool
