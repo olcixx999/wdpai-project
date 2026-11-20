@@ -16,6 +16,7 @@ use App\Core\Session;
 use App\Core\View;
 use App\Http\Middleware\AuthMiddleware;
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Navigation;
 use App\Repository\AuditLogInterface;
 use App\Repository\BillingProfileRepositoryInterface;
 use App\Repository\GroupRepositoryInterface;
@@ -28,6 +29,7 @@ use App\Repository\PdoUserRepository;
 use App\Repository\PersonRepositoryInterface;
 use App\Repository\StudentRepositoryInterface;
 use App\Repository\UserRepositoryInterface;
+use App\Service\AuthService;
 
 $root = dirname(__DIR__);
 
@@ -58,6 +60,8 @@ $request = Request::fromGlobals();
 $container->get(View::class)->share('currentPath', $request->path());
 $container->get(View::class)->share('format', $container->get(Formatter::class));
 $container->get(View::class)->share('flash', $container->get(Flash::class));
+$container->get(View::class)->share('auth', $container->get(AuthService::class));
+$container->get(View::class)->share('navigation', $container->get(Navigation::class));
 
 try {
     $response = $router->dispatch($request);

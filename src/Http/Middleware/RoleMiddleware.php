@@ -23,10 +23,7 @@ final class RoleMiddleware implements Middleware
 
     public function process(Request $request, Route $route, callable $next): Response
     {
-        $allowed = $route->allowedRoles();
-        $user = $this->auth->user();
-
-        if ($allowed !== [] && ($user === null || !$user->hasAnyRole(...$allowed))) {
+        if (!$route->allows($this->auth->user())) {
             throw new ForbiddenException();
         }
 

@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Auth;
 
+use App\Domain\People\HasPersonName;
+
 /** The logged-in person and their roles. Loaded from the database on every request. */
 final class User
 {
+    use HasPersonName;
+
     /** @param list<Role> $roles */
     public function __construct(
         public readonly int $id,
@@ -16,11 +20,6 @@ final class User
         public readonly string $email,
         public readonly array $roles,
     ) {
-    }
-
-    public function fullName(): string
-    {
-        return $this->firstName . ' ' . $this->lastName;
     }
 
     public function hasAnyRole(Role ...$roles): bool

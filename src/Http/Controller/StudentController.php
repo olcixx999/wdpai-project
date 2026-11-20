@@ -13,6 +13,7 @@ use App\Domain\People\DuplicateEmailException;
 use App\Http\Form\NewStudentForm;
 use App\Repository\GroupRepositoryInterface;
 use App\Repository\StudentRepositoryInterface;
+use App\Service\AuthService;
 use App\Service\StudentRegistrationService;
 use DateTimeImmutable;
 
@@ -25,6 +26,7 @@ final class StudentController extends AppController
         private readonly NewStudentForm $form,
         private readonly Flash $flash,
         private readonly StudentRegistrationService $registration,
+        private readonly AuthService $auth,
     ) {
         parent::__construct($view);
     }
@@ -72,7 +74,11 @@ final class StudentController extends AppController
         }
 
         try {
-            $saved = $this->registration->register($this->form->toRegistration($result->values), $today);
+            $saved = $this->registration->register(
+                $this->form->toRegistration($result->values),
+                $today,
+                $this->auth->user()?->id,
+            );
         } catch (GroupFullException) {
             return $this->backToForm($result->values, ['group_id' => 'W tej grupie właśnie zabrakło miejsc. Wybierz inną grupę.']);
         } catch (DuplicateEmailException) {

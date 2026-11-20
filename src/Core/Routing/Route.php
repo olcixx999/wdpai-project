@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Routing;
 
 use App\Domain\Auth\Role;
+use App\Domain\Auth\User;
 
 /**
  * One route definition, e.g. GET /groups/{id} → GroupController::show.
@@ -55,10 +56,14 @@ final class Route
         return $this->public;
     }
 
-    /** @return list<Role> */
-    public function allowedRoles(): array
+    /** The one rule for "may this user open this route?" (null = nobody logged in). */
+    public function allows(?User $user): bool
     {
-        return $this->roles;
+        if ($this->public) {
+            return true;
+        }
+
+        return $user !== null && ($this->roles === [] || $user->hasAnyRole(...$this->roles));
     }
 
     /**

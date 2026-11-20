@@ -44,6 +44,18 @@ final class Router
         return $this->routes[] = new Route('POST', $path, $controller, $action);
     }
 
+    /** The route for an exact path without parameters, e.g. to check permissions for a menu link. */
+    public function routeFor(string $method, string $path): ?Route
+    {
+        foreach ($this->routes as $route) {
+            if ($route->method === $method && $route->match($path) === []) {
+                return $route;
+            }
+        }
+
+        return null;
+    }
+
     public function dispatch(Request $request): Response
     {
         $path = $this->normalize($request->path());
