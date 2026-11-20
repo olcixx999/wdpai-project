@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Domain\Academics\GroupFullException;
 use App\Domain\People\DuplicateEmailException;
 use App\Domain\People\NewPerson;
 use App\Domain\People\StudentRegistration;
@@ -24,6 +25,7 @@ use DateTimeImmutable;
  *
  * All of it runs in ONE transaction: if any step fails, nothing is saved,
  * so there is never a student without a group or a guardian without a child.
+ * The group row is locked first, so the free-seat check stays true until COMMIT.
  */
 final class StudentRegistrationService
 {
@@ -36,10 +38,19 @@ final class StudentRegistrationService
     ) {
     }
 
-    /** @throws DuplicateEmailException when the student's own e-mail is already taken */
+    /**
+     * @throws GroupFullException when the group has no free seat (checked again here, not only in the form)
+     * @throws DuplicateEmailException when the student's own e-mail is already taken
+     */
     public function register(StudentRegistration $registration, DateTimeImmutable $today): RegistrationResult
     {
         return $this->database->transaction(function () use ($registration, $today): RegistrationResult {
+            $freeSeats = $this->groups->lockFreeSeats($registration->groupId);
+
+            if ($freeSeats === null || $freeSeats < 1) {
+                throw new GroupFullException();
+            }
+
             $student = $registration->student;
 
             if ($student->email !== null && $this->people->findIdByEmail($student->email) !== null) {

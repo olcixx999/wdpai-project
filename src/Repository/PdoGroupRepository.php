@@ -52,6 +52,32 @@ final class PdoGroupRepository extends PdoRepository implements GroupRepositoryI
         return $rows === [] ? null : $this->toGroup($rows[0]);
     }
 
+    /**
+     * FOR UPDATE locks this one study_group row. A second registration for the same group
+     * waits here until the first transaction commits, so two people can never both take
+     * the last seat.
+     *
+     * Two separate statements on purpose: PostgreSQL gives every statement a snapshot of
+     * the data taken when the statement STARTS. Counting in the same statement as the lock
+     * would use the snapshot from before the wait and miss the student who just took the
+     * seat. A new statement after the lock sees everything committed until then.
+     */
+    public function lockFreeSeats(int $groupId): ?int
+    {
+        $locked = $this->fetchAll('SELECT capacity FROM study_group WHERE id = :id FOR UPDATE', ['id' => $groupId]);
+
+        if ($locked === []) {
+            return null;
+        }
+
+        $taken = $this->fetchAll(
+            'SELECT COUNT(*) AS taken FROM enrollment WHERE group_id = :id AND left_on IS NULL',
+            ['id' => $groupId],
+        );
+
+        return (int) $locked[0]['capacity'] - (int) $taken[0]['taken'];
+    }
+
     public function enroll(int $groupId, int $studentId, DateTimeImmutable $enrolledOn): void
     {
         $this->execute(

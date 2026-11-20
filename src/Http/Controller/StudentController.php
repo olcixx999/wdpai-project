@@ -8,6 +8,7 @@ use App\Core\Flash;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\View;
+use App\Domain\Academics\GroupFullException;
 use App\Domain\People\DuplicateEmailException;
 use App\Http\Form\NewStudentForm;
 use App\Repository\GroupRepositoryInterface;
@@ -72,6 +73,8 @@ final class StudentController extends AppController
 
         try {
             $saved = $this->registration->register($this->form->toRegistration($result->values), $today);
+        } catch (GroupFullException) {
+            return $this->backToForm($result->values, ['group_id' => 'W tej grupie właśnie zabrakło miejsc. Wybierz inną grupę.']);
         } catch (DuplicateEmailException) {
             return $this->backToForm($result->values, ['email' => 'Ten adres e-mail ma już inna osoba w systemie.']);
         }
