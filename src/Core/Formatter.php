@@ -37,6 +37,12 @@ final class Formatter
         return sprintf('%s%s,%02d%szł', $sign, $zloty, $cents % 100, self::NBSP);
     }
 
+    /** "500000011" → "500 000 011"; other formats are shown as they were typed. */
+    public function phone(string $phone): string
+    {
+        return preg_match('/^\d{9}$/', $phone) === 1 ? implode(' ', str_split($phone, 3)) : $phone;
+    }
+
     /** → "15.11.2026" */
     public function date(DateTimeInterface $date): string
     {

@@ -1,6 +1,7 @@
 <?php
 /**
  * @var \App\Core\View $this
+ * @var \App\Core\Formatter $format
  * @var string $search
  * @var list<\App\Domain\Academics\Group> $groups
  */
@@ -31,7 +32,7 @@
                     <th scope="col">Nazwa</th>
                     <th scope="col">Poziom</th>
                     <th scope="col">Lektor</th>
-                    <th scope="col">Termin</th>
+                    <th scope="col">Okres</th>
                     <th scope="col">Wolne miejsca</th>
                 </tr>
             </thead>
@@ -43,8 +44,8 @@
                             <span class="table__sub"><?= $this->e($group->language) ?></span>
                         </th>
                         <td data-label="Poziom"><span class="badge badge--primary"><?= $this->e($group->level) ?></span></td>
-                        <td data-label="Lektor"><?= $this->e($group->teacherName) ?></td>
-                        <td data-label="Termin"><?= $this->e($group->schedule) ?></td>
+                        <td data-label="Lektor"><?= $this->e($group->teacherName ?? 'Brak lektora') ?></td>
+                        <td data-label="Okres"><?= $this->e($format->date($group->startsOn)) ?> – <?= $this->e($format->date($group->endsOn)) ?></td>
                         <td data-label="Wolne miejsca">
                             <span class="badge <?= $group->freeSeats() === 0 ? 'badge--warning' : 'badge--success' ?>">
                                 <?= $group->freeSeats() === 0 ? 'Brak miejsc' : $this->e($group->freeSeats()) ?>

@@ -8,9 +8,12 @@ use App\Core\Flash;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\View;
+use App\Domain\Academics\GroupFullException;
+use App\Domain\People\DuplicateEmailException;
 use App\Http\Form\NewStudentForm;
 use App\Repository\GroupRepositoryInterface;
 use App\Repository\StudentRepositoryInterface;
+use App\Service\StudentRegistrationService;
 use DateTimeImmutable;
 
 final class StudentController extends AppController
@@ -21,6 +24,7 @@ final class StudentController extends AppController
         private readonly GroupRepositoryInterface $groups,
         private readonly NewStudentForm $form,
         private readonly Flash $flash,
+        private readonly StudentRegistrationService $registration,
     ) {
         parent::__construct($view);
     }
@@ -60,24 +64,39 @@ final class StudentController extends AppController
      */
     public function store(Request $request): Response
     {
-        $result = $this->form->validate($request, new DateTimeImmutable('today'));
+        $today = new DateTimeImmutable('today');
+        $result = $this->form->validate($request, $today);
 
         if (!$result->isValid()) {
-            $this->flash->error('Formularz zawiera błędy. Popraw zaznaczone pola.');
-            $this->flash->remember('old', $result->values);
-            $this->flash->remember('errors', $result->errors);
-
-            return Response::redirect('/students/new');
+            return $this->backToForm($result->values, $result->errors);
         }
 
-        // Lab 8: a StudentService saves the guardian, the student and the enrollment
-        // in one database transaction. Until then a valid form is only confirmed.
-        $this->flash->success(sprintf(
-            'Dane ucznia %s %s są poprawne. Zapis do bazy danych zostanie dodany w lab 8.',
-            $result->values['first_name'],
-            $result->values['last_name'],
-        ));
+        try {
+            $saved = $this->registration->register($this->form->toRegistration($result->values), $today);
+        } catch (GroupFullException) {
+            return $this->backToForm($result->values, ['group_id' => 'W tej grupie właśnie zabrakło miejsc. Wybierz inną grupę.']);
+        } catch (DuplicateEmailException) {
+            return $this->backToForm($result->values, ['email' => 'Ten adres e-mail ma już inna osoba w systemie.']);
+        }
 
-        return Response::redirect('/students');
+        $name = $result->values['first_name'] . ' ' . $result->values['last_name'];
+        $this->flash->success($saved->guardianReused
+            ? "Zapisano ucznia {$name}. Opiekun był już w systemie, więc dziecko dopisano do jego istniejącego profilu."
+            : "Zapisano ucznia {$name}.");
+
+        return Response::redirect('/students?search=' . rawurlencode($result->values['last_name']));
+    }
+
+    /**
+     * @param array<string, string> $values
+     * @param array<string, string> $errors
+     */
+    private function backToForm(array $values, array $errors): Response
+    {
+        $this->flash->error('Formularz zawiera błędy. Popraw zaznaczone pola.');
+        $this->flash->remember('old', $values);
+        $this->flash->remember('errors', $errors);
+
+        return Response::redirect('/students/new');
     }
 }

@@ -6,6 +6,7 @@ namespace App\Infrastructure;
 
 use App\Core\Config;
 use PDO;
+use Throwable;
 
 /**
  * Owns the single PDO connection to PostgreSQL.
@@ -23,6 +24,30 @@ final class Database
     public function connection(): PDO
     {
         return $this->connection ??= $this->connect();
+    }
+
+    /**
+     * Runs $work inside one database transaction: either every statement is saved (COMMIT)
+     * or, if anything throws, none of them is (ROLLBACK). The exception is passed on.
+     *
+     * @template T
+     * @param callable(): T $work
+     * @return T
+     */
+    public function transaction(callable $work): mixed
+    {
+        $pdo = $this->connection();
+        $pdo->beginTransaction();
+
+        try {
+            $result = $work();
+            $pdo->commit();
+
+            return $result;
+        } catch (Throwable $exception) {
+            $pdo->rollBack();
+            throw $exception;
+        }
     }
 
     private function connect(): PDO

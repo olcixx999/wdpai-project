@@ -15,6 +15,8 @@ use App\Core\Validation\Rule\Rule;
 use App\Core\Validation\ValidationResult;
 use App\Core\Validation\Validator;
 use App\Domain\People\Adulthood;
+use App\Domain\People\NewPerson;
+use App\Domain\People\StudentRegistration;
 use App\Repository\GroupRepositoryInterface;
 use DateTimeImmutable;
 
@@ -68,6 +70,34 @@ final class NewStudentForm
 
         // Rules that look at several fields at once cannot be single-field Rule classes.
         return new ValidationResult($result->values, $result->errors + $this->guardianErrors($result, $today));
+    }
+
+    /**
+     * Turns validated form values into a domain object. Empty optional fields become null.
+     *
+     * @param array<string, string> $values from a valid ValidationResult
+     */
+    public function toRegistration(array $values): StudentRegistration
+    {
+        $optional = static fn (string $field): ?string => $values[$field] !== '' ? $values[$field] : null;
+        $hasGuardian = $values['guardian_last_name'] !== '';
+
+        return new StudentRegistration(
+            student: new NewPerson(
+                $values['first_name'],
+                $values['last_name'],
+                new DateTimeImmutable($values['date_of_birth']),
+                $optional('email'),
+            ),
+            groupId: (int) $values['group_id'],
+            guardian: $hasGuardian ? new NewPerson(
+                $values['guardian_first_name'],
+                $values['guardian_last_name'],
+                email: $optional('guardian_email'),
+                phone: $optional('guardian_phone'),
+            ) : null,
+            relation: $hasGuardian ? $values['guardian_relation'] : null,
+        );
     }
 
     /** @return array<string, list<Rule>> */

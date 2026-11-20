@@ -1,6 +1,7 @@
 <?php
 /**
  * @var \App\Core\View $this
+ * @var \App\Core\Formatter $format
  * @var \App\Domain\Academics\Group $group
  */
 ?>
@@ -9,7 +10,7 @@
 <header class="page-header">
     <div>
         <h1><?= $this->e($group->name) ?></h1>
-        <p class="page-header__subtitle">Prowadzi: <?= $this->e($group->teacherName) ?></p>
+        <p class="page-header__subtitle">Prowadzi: <?= $this->e($group->teacherName ?? 'brak lektora') ?></p>
     </div>
     <span class="badge badge--primary"><?= $this->e($group->level) ?></span>
 </header>
@@ -27,11 +28,11 @@
         </div>
         <div>
             <dt>Lektor</dt>
-            <dd><?= $this->e($group->teacherName) ?></dd>
+            <dd><?= $this->e($group->teacherName ?? 'Brak lektora') ?></dd>
         </div>
         <div>
-            <dt>Termin</dt>
-            <dd><?= $this->e($group->schedule) ?></dd>
+            <dt>Okres zajęć</dt>
+            <dd><?= $this->e($format->date($group->startsOn)) ?> – <?= $this->e($format->date($group->endsOn)) ?></dd>
         </div>
         <div>
             <dt>Zapisani uczniowie</dt>

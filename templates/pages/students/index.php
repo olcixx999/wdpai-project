@@ -89,7 +89,7 @@ $isFiltered = $search !== '' || $groupId !== null;
                                     <?php if ($student->guardians === [] && $student->payer !== $student->fullName()): ?>
                                         Płatnik: <?= $this->e($student->payer) ?>
                                     <?php elseif ($student->contactPhone !== null): ?>
-                                        tel. <?= $this->e($student->contactPhone) ?>
+                                        tel. <?= $this->e($format->phone($student->contactPhone)) ?>
                                     <?php endif; ?>
                                 </span>
                             </span>
