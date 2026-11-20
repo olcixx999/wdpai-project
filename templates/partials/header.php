@@ -43,10 +43,12 @@ $isActive = static fn (string $href): bool => $href === '/'
                 <span class="user-menu__role">Sekretariat</span>
             </div>
             <span class="avatar avatar--primary" aria-hidden="true"><span class="icon">person</span></span>
-            <a class="user-menu__logout" href="/login">
-                <span class="icon" aria-hidden="true">logout</span>
-                <span class="user-menu__logout-label">Wyloguj</span>
-            </a>
+            <form class="user-menu__logout-form" method="post" action="/logout">
+                <button class="user-menu__logout" type="submit">
+                    <span class="icon" aria-hidden="true">logout</span>
+                    <span class="user-menu__logout-label">Wyloguj</span>
+                </button>
+            </form>
         </div>
     </div>
 </header>

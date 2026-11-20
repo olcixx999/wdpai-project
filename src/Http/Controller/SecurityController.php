@@ -39,6 +39,8 @@ final class SecurityController extends AppController
 
         return $this->render('login', [
             'pageTitle' => 'Logowanie',
+            // The session is gone after logout, so this one message travels in the URL.
+            'loggedOut' => $request->query('logged_out') === '1',
             'email' => $state['email'] ?? '',
             'error' => $state['error'] ?? null,
             'errors' => $this->flash->recall('login_errors'),
@@ -72,6 +74,17 @@ final class SecurityController extends AppController
         $this->flash->success("Witaj, {$user->firstName}!");
 
         return Response::redirect($this->safeTarget($this->session->pull(AuthMiddleware::INTENDED_URL)));
+    }
+
+    /**
+     * POST /logout — a form, not a link: a link (GET) could be triggered by another site
+     * with a simple <img src="/logout">, and GET requests must not change anything.
+     */
+    public function logout(Request $request): Response
+    {
+        $this->auth->logout($request->ipAddress());
+
+        return Response::redirect('/login?logged_out=1')->withHeader('Cache-Control', 'no-store');
     }
 
     /**

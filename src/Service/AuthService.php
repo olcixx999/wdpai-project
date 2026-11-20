@@ -61,6 +61,18 @@ final class AuthService
         return $this->current = $this->users->findActive($credentials->userId);
     }
 
+    public function logout(?string $ipAddress): void
+    {
+        $user = $this->user();
+
+        if ($user !== null) {
+            $this->audit->record($user->id, 'logout', ipAddress: $ipAddress);
+        }
+
+        $this->session->destroy();
+        $this->current = null;
+    }
+
     public function user(): ?User
     {
         if ($this->current === null) {

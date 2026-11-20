@@ -17,6 +17,7 @@ return static function (Router $router): void {
 
     $router->get('/login', SecurityController::class, 'login')->public();
     $router->post('/login', SecurityController::class, 'authenticate')->public();
+    $router->post('/logout', SecurityController::class, 'logout');
 
     // Any logged-in user: staff see the dashboard, others a short start page.
     $router->get('/', DefaultController::class, 'index');

@@ -98,9 +98,19 @@
 }
 
 /* On phones only the avatar and the logout icon fit. */
-.user-menu__info,
-.user-menu__logout-label {
+.user-menu__info {
     display: none;
+}
+
+/* Hidden only visually on phones: screen readers still read "Wyloguj"
+   (display: none would leave the icon-only button without a name). */
+.user-menu__logout-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
 }
 
 .user-menu__info {
@@ -119,15 +129,22 @@
     font-size: var(--text-body-sm);
 }
 
+.user-menu__logout-form {
+    display: contents; /* the form adds no box of its own to the header layout */
+}
+
 .user-menu__logout {
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);
     min-height: var(--control-height);
     padding: 0 var(--space-sm);
+    border: 0;
     border-radius: var(--radius-md);
+    background: none;
     color: var(--color-text);
-    text-decoration: none;
+    font: inherit;
+    cursor: pointer;
 }
 
 .user-menu__logout:hover {
@@ -261,7 +278,11 @@ main {
     }
 
     .user-menu__logout-label {
-        display: inline;
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
     }
 
     main {
