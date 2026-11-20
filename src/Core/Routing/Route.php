@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Routing;
 
+use App\Domain\Auth\Role;
+
 /**
  * One route definition, e.g. GET /groups/{id} → GroupController::show.
  *
@@ -18,6 +20,11 @@ final class Route
 
     public readonly string $regex;
 
+    private bool $public = false;
+
+    /** @var list<Role> empty = any logged-in user */
+    private array $roles = [];
+
     public function __construct(
         public readonly string $method,
         public readonly string $path,
@@ -25,6 +32,33 @@ final class Route
         public readonly string $action,
     ) {
         $this->regex = $this->compile($path);
+    }
+
+    /** Open without logging in (e.g. the login page). Every other route needs a user. */
+    public function public(): self
+    {
+        $this->public = true;
+
+        return $this;
+    }
+
+    /** Only users with at least one of these roles may open the route. */
+    public function allow(Role ...$roles): self
+    {
+        $this->roles = $roles;
+
+        return $this;
+    }
+
+    public function isPublic(): bool
+    {
+        return $this->public;
+    }
+
+    /** @return list<Role> */
+    public function allowedRoles(): array
+    {
+        return $this->roles;
     }
 
     /**

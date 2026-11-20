@@ -14,6 +14,8 @@ use App\Core\Http\Request;
 use App\Core\Routing\Router;
 use App\Core\Session;
 use App\Core\View;
+use App\Http\Middleware\AuthMiddleware;
+use App\Http\Middleware\RoleMiddleware;
 use App\Repository\AuditLogInterface;
 use App\Repository\BillingProfileRepositoryInterface;
 use App\Repository\GroupRepositoryInterface;
@@ -47,6 +49,8 @@ $container->set(BillingProfileRepositoryInterface::class, static fn (): BillingP
 
 $router = $container->get(Router::class);
 (require $root . '/config/routes.php')($router);
+$router->addMiddleware($container->get(AuthMiddleware::class));
+$router->addMiddleware($container->get(RoleMiddleware::class));
 
 $container->get(Session::class)->start();
 

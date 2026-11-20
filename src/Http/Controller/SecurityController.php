@@ -7,7 +7,9 @@ namespace App\Http\Controller;
 use App\Core\Flash;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
+use App\Core\Session;
 use App\Core\View;
+use App\Http\Middleware\AuthMiddleware;
 use App\Http\Form\LoginForm;
 use App\Service\AuthService;
 
@@ -21,6 +23,7 @@ final class SecurityController extends AppController
         private readonly LoginForm $form,
         private readonly Flash $flash,
         private readonly AuthService $auth,
+        private readonly Session $session,
     ) {
         parent::__construct($view);
     }
@@ -68,7 +71,16 @@ final class SecurityController extends AppController
 
         $this->flash->success("Witaj, {$user->firstName}!");
 
-        return Response::redirect('/');
+        return Response::redirect($this->safeTarget($this->session->pull(AuthMiddleware::INTENDED_URL)));
+    }
+
+    /**
+     * Only a path on this site ("/students"), never "//other-site.com" or a full URL:
+     * otherwise the login page could be used to send people to a fake site (open redirect).
+     */
+    private function safeTarget(mixed $path): string
+    {
+        return is_string($path) && preg_match('~^/(?![/\\\\])~', $path) === 1 ? $path : '/';
     }
 
     protected function layout(): string

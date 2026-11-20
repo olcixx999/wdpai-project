@@ -3,20 +3,28 @@
 declare(strict_types=1);
 
 use App\Core\Routing\Router;
+use App\Domain\Auth\Role;
 use App\Http\Controller\DefaultController;
 use App\Http\Controller\GroupController;
 use App\Http\Controller\PaymentController;
 use App\Http\Controller\SecurityController;
 use App\Http\Controller\StudentController;
 
+// Every route needs a logged-in user unless it is marked ->public().
+// ->allow(...) limits a route to these roles (403 for everyone else).
 return static function (Router $router): void {
+    $staff = [Role::Admin, Role::Secretary];
+
+    $router->get('/login', SecurityController::class, 'login')->public();
+    $router->post('/login', SecurityController::class, 'authenticate')->public();
+
+    // Any logged-in user: staff see the dashboard, others a short start page.
     $router->get('/', DefaultController::class, 'index');
-    $router->get('/students', StudentController::class, 'index');
-    $router->get('/students/new', StudentController::class, 'create');
-    $router->post('/students', StudentController::class, 'store');
-    $router->get('/groups', GroupController::class, 'index');
-    $router->get('/groups/{id}', GroupController::class, 'show');
-    $router->get('/payments/review', PaymentController::class, 'review');
-    $router->get('/login', SecurityController::class, 'login');
-    $router->post('/login', SecurityController::class, 'authenticate');
+
+    $router->get('/students', StudentController::class, 'index')->allow(...$staff);
+    $router->get('/students/new', StudentController::class, 'create')->allow(...$staff);
+    $router->post('/students', StudentController::class, 'store')->allow(...$staff);
+    $router->get('/groups', GroupController::class, 'index')->allow(...$staff);
+    $router->get('/groups/{id}', GroupController::class, 'show')->allow(...$staff);
+    $router->get('/payments/review', PaymentController::class, 'review')->allow(...$staff);
 };

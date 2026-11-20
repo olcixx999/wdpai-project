@@ -20,6 +20,8 @@ final class ErrorHandler
 {
     private const MESSAGES = [
         400 => 'Nieprawidłowe żądanie.',
+        401 => 'Musisz się zalogować.',
+        403 => 'Nie masz uprawnień do tej strony.',
         404 => 'Taka strona nie istnieje.',
         405 => 'Ta metoda nie jest dozwolona dla tego adresu.',
         422 => 'Przesłane dane są niepoprawne.',
