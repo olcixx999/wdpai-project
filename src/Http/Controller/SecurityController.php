@@ -9,11 +9,9 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\View;
 use App\Http\Form\LoginForm;
+use App\Service\AuthService;
 
-/**
- * Login page. There are no user accounts yet: lab 9 adds the real check
- * (user_account table, password_verify, session_regenerate_id).
- */
+/** Login page and the login check. */
 final class SecurityController extends AppController
 {
     private const GENERIC_ERROR = 'Nieprawidłowy e-mail lub hasło. Sprawdź wprowadzone dane i spróbuj ponownie.';
@@ -22,6 +20,7 @@ final class SecurityController extends AppController
         View $view,
         private readonly LoginForm $form,
         private readonly Flash $flash,
+        private readonly AuthService $auth,
     ) {
         parent::__construct($view);
     }
@@ -29,6 +28,10 @@ final class SecurityController extends AppController
     /** GET /login */
     public function login(Request $request): Response
     {
+        if ($this->auth->user() !== null) {
+            return Response::redirect('/');
+        }
+
         $state = $this->flash->recall('login');
 
         return $this->render('login', [
@@ -54,10 +57,18 @@ final class SecurityController extends AppController
             return Response::redirect('/login');
         }
 
-        // Placeholder until lab 9: a well-formed attempt still fails, always with the same message.
-        $this->flash->remember('login', ['email' => $result->values['email'], 'error' => self::GENERIC_ERROR]);
+        $user = $this->auth->attempt($result->values['email'], $result->values['password'], $request->ipAddress());
 
-        return Response::redirect('/login');
+        if ($user === null) {
+            // The same message for a wrong e-mail, a wrong password and a switched-off account.
+            $this->flash->remember('login', ['email' => $result->values['email'], 'error' => self::GENERIC_ERROR]);
+
+            return Response::redirect('/login');
+        }
+
+        $this->flash->success("Witaj, {$user->firstName}!");
+
+        return Response::redirect('/');
     }
 
     protected function layout(): string

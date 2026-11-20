@@ -40,6 +40,15 @@ final class Session
         session_start();
     }
 
+    /**
+     * Gives the session a new id and deletes the old one (session fixation protection).
+     * Called right after login and logout.
+     */
+    public function regenerate(): void
+    {
+        session_regenerate_id(true);
+    }
+
     public function get(string $key, mixed $default = null): mixed
     {
         return $_SESSION[$key] ?? $default;
