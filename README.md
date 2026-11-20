@@ -42,6 +42,9 @@ erDiagram
     teacher |o--o{ study_group : "prowadzi"
     study_group ||--o{ enrollment : "zapisy"
     student ||--o{ enrollment : "zapisy"
+    person ||--o| user_account : "loguje się jako"
+    user_account ||--|{ user_role : "ma role"
+    user_account |o--o{ audit_log : "wykonał"
 
     person {
         integer id PK
@@ -106,6 +109,28 @@ erDiagram
         date enrolled_on
         date left_on "NULL = zapis aktywny"
     }
+    user_account {
+        integer id PK
+        integer person_id FK, UK "jedno konto na osobę"
+        varchar password_hash "tylko hash z password_hash()"
+        boolean active
+        timestamptz last_login_at
+        timestamptz created_at
+    }
+    user_role {
+        integer user_id PK, FK
+        varchar role PK "ADMIN | SECRETARY | TEACHER | PARENT | STUDENT"
+    }
+    audit_log {
+        bigint id PK
+        integer user_id FK "NULL = konto usunięte"
+        varchar action
+        varchar entity_type
+        integer entity_id
+        jsonb details
+        inet ip_address
+        timestamptz created_at
+    }
 ```
 
 ### Najważniejsze decyzje
@@ -116,6 +141,8 @@ erDiagram
 - **Pełnoletność nie jest zapisywana**, tylko liczona z `date_of_birth`.
 - **Jeden aktywny zapis** ucznia w grupie: częściowy indeks unikalny `WHERE left_on IS NULL`.
 - Tabela grup nazywa się `study_group`, bo `group` jest słowem zastrzeżonym w SQL.
+- **Konto należy do osoby, nie do roli** (`user_account` 1:1 z `person`, e-mail logowania to `person.email`). Role (`user_role`) mówią, *co* wolno; relacje (opiekun, zapis do grupy) mówią, *czyje* dane widać. Jedna osoba może mieć kilka ról.
+- **`audit_log`** zapisuje logowania, wylogowania i zmiany danych; wiersze tylko się dopisuje.
 
 ### Akcje `ON DELETE`
 
@@ -129,6 +156,9 @@ erDiagram
 | `study_group.course_id` / `level_id` | `RESTRICT` | kurs lub poziom w użyciu nie może zniknąć |
 | `study_group.teacher_id` → `teacher` | `SET NULL` | grupa działa dalej do przypisania nowego lektora |
 | `enrollment` → `study_group` / `student` | `RESTRICT` | zapisy są podstawą opłat (historia finansowa); odejście = `left_on` |
+| `user_account.person_id` → `person` | `CASCADE` | konto bez osoby nie ma sensu |
+| `user_role.user_id` → `user_account` | `CASCADE` | rola to tylko dodatek do konta |
+| `audit_log.user_id` → `user_account` | `SET NULL` | historia zostaje po usunięciu konta |
 
 ## Import bazy i dane demo
 
@@ -137,7 +167,7 @@ wszystkie pliki `database/migrations/*.sql` po kolei, a potem `database/seed.sql
 
 | Plik | Zawartość |
 |---|---|
-| `database/migrations/` | zmiany schematu w kolejności (`001_people.sql`, `002_academics.sql`) |
+| `database/migrations/` | zmiany schematu w kolejności (`001_people.sql`, `002_academics.sql`, `003_auth.sql`) |
 | `database/schema.sql` | pełny schemat (wszystkie migracje w jednym pliku) |
 | `database/seed.sql` | fikcyjne dane demo |
 
@@ -167,6 +197,19 @@ Dane demo (wszystkie fikcyjne):
 | Firma Testowa Sp. z o.o. | firma | Bartek | płatnik firmowy |
 
 Lektorzy: Anna Lektorska, Jan Nauczycielski, Beata Wykładowa. Grupy: 4, zapisy: 8 (w tym jeden zakończony).
+
+### Konta demo
+
+Hasło do **każdego** konta demo: `Demo123!` (dane fikcyjne, tylko do lokalnego uruchomienia).
+
+| Rola | E-mail | Osoba |
+|---|---|---|
+| ADMIN | `adam.admin@example.com` | Adam Administracyjny |
+| SECRETARY | `sylwia.sekretarska@example.com` | Sylwia Sekretarska |
+| TEACHER | `anna.lektorska@example.com` | Anna Lektorska |
+| PARENT | `ewa.testowa@example.com` | Ewa Testowa (mama Kasi i Tomka) |
+| STUDENT (dorosły) | `marek.dorosly@example.com` | Marek Dorosły |
+| STUDENT + PARENT | `agnieszka.fikcyjna@example.com` | Agnieszka Fikcyjna (uczennica i mama Oli) |
 
 ## Struktura projektu
 
