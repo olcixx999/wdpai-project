@@ -39,7 +39,7 @@ $describedBy = static fn (string $field): ?string => isset($errors[$field])
         </div>
     <?php endif; ?>
 
-    <form class="form" method="post" action="/login" novalidate>
+    <form class="form" method="post" action="/login" novalidate data-validate>
         <div class="field">
             <label class="field__label" for="email">Adres e-mail <span class="field__required" aria-hidden="true">*</span></label>
             <div class="input-group">

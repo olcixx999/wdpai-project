@@ -5,6 +5,7 @@
  * @var array<string, string> $relations
  * @var array<string, string> $old values typed before a failed submit (lab 6)
  * @var array<string, string> $errors field name => message (lab 6)
+ * @var string $today Y-m-d, the latest allowed date of birth
  */
 $field = fn (string $name, string $label, array $options = []): string => $this->partial('field', [
     'name' => $name,
@@ -23,7 +24,8 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
     </div>
 </header>
 
-<form class="card form" method="post" action="/students" novalidate>
+<?php /* novalidate: the browser's own bubbles are off; form-validation.js shows our messages instead. */ ?>
+<form class="card form" method="post" action="/students" novalidate data-validate>
     <fieldset class="form-section">
         <legend class="form-section__title"><span class="step-badge" aria-hidden="true">1</span> Rodzic / opiekun</legend>
         <p class="form-section__intro">
@@ -44,7 +46,7 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
         <div class="form-grid">
             <?= $field('first_name', 'Imię', ['required' => true, 'attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
             <?= $field('last_name', 'Nazwisko', ['required' => true, 'attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
-            <?= $field('date_of_birth', 'Data urodzenia', ['type' => 'date', 'required' => true, 'hint' => 'Na tej podstawie system liczy wiek i pełnoletność.']) ?>
+            <?= $field('date_of_birth', 'Data urodzenia', ['type' => 'date', 'required' => true, 'hint' => 'Na tej podstawie system liczy wiek i pełnoletność.', 'attrs' => ['max' => $today]]) ?>
             <?= $field('email', 'E-mail ucznia', ['type' => 'email', 'hint' => 'Tylko dla ucznia pełnoletniego.', 'attrs' => ['autocomplete' => 'off', 'maxlength' => 254]]) ?>
         </div>
     </fieldset>
