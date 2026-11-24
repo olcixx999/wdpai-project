@@ -14,14 +14,22 @@ use App\Core\Http\Request;
 use App\Core\Routing\Router;
 use App\Core\Session;
 use App\Core\View;
+use App\Http\Middleware\AuthMiddleware;
+use App\Http\Middleware\RoleMiddleware;
+use App\Http\Navigation;
+use App\Repository\AuditLogInterface;
 use App\Repository\BillingProfileRepositoryInterface;
 use App\Repository\GroupRepositoryInterface;
+use App\Repository\PdoAuditLog;
 use App\Repository\PdoBillingProfileRepository;
-use App\Repository\PdoPersonRepository;
-use App\Repository\PersonRepositoryInterface;
 use App\Repository\PdoGroupRepository;
+use App\Repository\PdoPersonRepository;
 use App\Repository\PdoStudentRepository;
+use App\Repository\PdoUserRepository;
+use App\Repository\PersonRepositoryInterface;
 use App\Repository\StudentRepositoryInterface;
+use App\Repository\UserRepositoryInterface;
+use App\Service\AuthService;
 
 $root = dirname(__DIR__);
 
@@ -37,10 +45,14 @@ $container->set(View::class, static fn (): View => new View($root . '/templates'
 $container->set(GroupRepositoryInterface::class, static fn (): GroupRepositoryInterface => $container->get(PdoGroupRepository::class));
 $container->set(StudentRepositoryInterface::class, static fn (): StudentRepositoryInterface => $container->get(PdoStudentRepository::class));
 $container->set(PersonRepositoryInterface::class, static fn (): PersonRepositoryInterface => $container->get(PdoPersonRepository::class));
+$container->set(UserRepositoryInterface::class, static fn (): UserRepositoryInterface => $container->get(PdoUserRepository::class));
+$container->set(AuditLogInterface::class, static fn (): AuditLogInterface => $container->get(PdoAuditLog::class));
 $container->set(BillingProfileRepositoryInterface::class, static fn (): BillingProfileRepositoryInterface => $container->get(PdoBillingProfileRepository::class));
 
 $router = $container->get(Router::class);
 (require $root . '/config/routes.php')($router);
+$router->addMiddleware($container->get(AuthMiddleware::class));
+$router->addMiddleware($container->get(RoleMiddleware::class));
 
 $container->get(Session::class)->start();
 
@@ -48,6 +60,8 @@ $request = Request::fromGlobals();
 $container->get(View::class)->share('currentPath', $request->path());
 $container->get(View::class)->share('format', $container->get(Formatter::class));
 $container->get(View::class)->share('flash', $container->get(Flash::class));
+$container->get(View::class)->share('auth', $container->get(AuthService::class));
+$container->get(View::class)->share('navigation', $container->get(Navigation::class));
 
 try {
     $response = $router->dispatch($request);

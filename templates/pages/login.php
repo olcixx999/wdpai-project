@@ -2,6 +2,7 @@
 /**
  * @var \App\Core\View $this
  * @var string $email value typed before a failed attempt (the password is never sent back)
+ * @var bool $loggedOut shown once right after logout
  * @var string|null $error generic login error (wrong e-mail or password)
  * @var array<string, string> $errors per-field errors (empty field, not an e-mail)
  */
@@ -19,6 +20,13 @@ $describedBy = static fn (string $field): ?string => isset($errors[$field])
 
     <h1 id="login-title">Zaloguj się</h1>
     <p class="auth-card__intro">Wprowadź swoje dane, aby uzyskać dostęp do panelu sekretariatu, lektora lub rodzica.</p>
+
+    <?php if ($loggedOut && $error === null): ?>
+        <p class="alert alert--success" role="status">
+            <span class="icon" aria-hidden="true">check_circle</span>
+            <span>Wylogowano. Do zobaczenia!</span>
+        </p>
+    <?php endif; ?>
 
     <?php if ($error !== null): ?>
         <?php /* role="alert": screen readers read the message as soon as the page loads. */ ?>

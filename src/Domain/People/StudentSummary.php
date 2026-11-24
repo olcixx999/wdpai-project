@@ -12,6 +12,8 @@ use DateTimeImmutable;
  */
 final class StudentSummary
 {
+    use HasPersonName;
+
     /**
      * @param array<int, string> $groups group id => group name (active enrollments only)
      * @param list<string> $guardians guardian names; empty for adult students
@@ -29,17 +31,6 @@ final class StudentSummary
         public readonly string $payer,
         public readonly int $balanceCents,
     ) {
-    }
-
-    public function fullName(): string
-    {
-        return $this->firstName . ' ' . $this->lastName;
-    }
-
-    /** "Kasia Testowa" → "KT", shown in the avatar circle. */
-    public function initials(): string
-    {
-        return mb_strtoupper(mb_substr($this->firstName, 0, 1) . mb_substr($this->lastName, 0, 1));
     }
 
     /** Age is always derived from the date of birth, never stored (it changes every year). */

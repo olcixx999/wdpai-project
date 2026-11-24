@@ -9,6 +9,7 @@ use App\Domain\People\DuplicateEmailException;
 use App\Domain\People\NewPerson;
 use App\Domain\People\StudentRegistration;
 use App\Infrastructure\Database;
+use App\Repository\AuditLogInterface;
 use App\Repository\BillingProfileRepositoryInterface;
 use App\Repository\GroupRepositoryInterface;
 use App\Repository\PersonRepositoryInterface;
@@ -35,6 +36,7 @@ final class StudentRegistrationService
         private readonly StudentRepositoryInterface $students,
         private readonly BillingProfileRepositoryInterface $billingProfiles,
         private readonly GroupRepositoryInterface $groups,
+        private readonly AuditLogInterface $audit,
     ) {
     }
 
@@ -42,9 +44,9 @@ final class StudentRegistrationService
      * @throws GroupFullException when the group has no free seat (checked again here, not only in the form)
      * @throws DuplicateEmailException when the student's own e-mail is already taken
      */
-    public function register(StudentRegistration $registration, DateTimeImmutable $today): RegistrationResult
+    public function register(StudentRegistration $registration, DateTimeImmutable $today, ?int $actorUserId): RegistrationResult
     {
-        return $this->database->transaction(function () use ($registration, $today): RegistrationResult {
+        return $this->database->transaction(function () use ($registration, $today, $actorUserId): RegistrationResult {
             $freeSeats = $this->groups->lockFreeSeats($registration->groupId);
 
             if ($freeSeats === null || $freeSeats < 1) {
@@ -76,6 +78,12 @@ final class StudentRegistrationService
             }
 
             $this->groups->enroll($registration->groupId, $studentId, $today);
+
+            // Part of the same transaction: no audit entry without a saved student, and the other way round.
+            $this->audit->record($actorUserId, 'student_registered', 'student', $studentId, [
+                'group_id' => $registration->groupId,
+                'guardian_reused' => $guardianReused,
+            ]);
 
             return new RegistrationResult($studentId, $guardianReused);
         });

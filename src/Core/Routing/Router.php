@@ -22,18 +22,38 @@ final class Router
     /** @var list<Route> */
     private array $routes = [];
 
+    /** @var list<Middleware> run in this order before every controller */
+    private array $middleware = [];
+
     public function __construct(private readonly Container $container)
     {
     }
 
-    public function get(string $path, string $controller, string $action): void
+    public function addMiddleware(Middleware $middleware): void
     {
-        $this->routes[] = new Route('GET', $path, $controller, $action);
+        $this->middleware[] = $middleware;
     }
 
-    public function post(string $path, string $controller, string $action): void
+    public function get(string $path, string $controller, string $action): Route
     {
-        $this->routes[] = new Route('POST', $path, $controller, $action);
+        return $this->routes[] = new Route('GET', $path, $controller, $action);
+    }
+
+    public function post(string $path, string $controller, string $action): Route
+    {
+        return $this->routes[] = new Route('POST', $path, $controller, $action);
+    }
+
+    /** The route for an exact path without parameters, e.g. to check permissions for a menu link. */
+    public function routeFor(string $method, string $path): ?Route
+    {
+        foreach ($this->routes as $route) {
+            if ($route->method === $method && $route->match($path) === []) {
+                return $route;
+            }
+        }
+
+        return null;
     }
 
     public function dispatch(Request $request): Response
@@ -53,10 +73,22 @@ final class Router
                 continue;
             }
 
-            $controller = $this->container->get($route->controller);
+            $ids = $this->toIds($rawParameters);
 
-            // String keys become named arguments: {id} is passed to the action's $id parameter.
-            return $controller->{$route->action}($request, ...$this->toIds($rawParameters));
+            // The controller is the innermost step; each middleware wraps the one after it.
+            $handler = function (Request $request) use ($route, $ids): Response {
+                $controller = $this->container->get($route->controller);
+
+                // String keys become named arguments: {id} is passed to the action's $id parameter.
+                return $controller->{$route->action}($request, ...$ids);
+            };
+
+            foreach (array_reverse($this->middleware) as $middleware) {
+                $next = $handler;
+                $handler = static fn (Request $request): Response => $middleware->process($request, $route, $next);
+            }
+
+            return $handler($request);
         }
 
         if ($pathMatchedOtherMethod) {

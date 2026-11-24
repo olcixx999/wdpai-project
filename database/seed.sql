@@ -5,6 +5,7 @@
 --   * Fikcyjna family:     an adult student who is also the mother of a student
 --   * Marek Dorosły:       adult student, no guardian, pays for himself
 --   * Bartek Firmowy:      adult student whose employer pays (company payer)
+-- Demo logins (one per role) are at the bottom; every demo password is "Demo123!".
 -- Rows are looked up by e-mail or name instead of hard-coded ids, so the file stays readable.
 
 BEGIN;
@@ -30,7 +31,10 @@ INSERT INTO person (first_name, last_name, date_of_birth, email, phone) VALUES
     ('Ola',       'Fikcyjna',      '2015-12-05', NULL,                           NULL),
     -- adult students
     ('Marek',     'Dorosły',       '1995-04-18', 'marek.dorosly@example.com',    '500000041'),
-    ('Bartek',    'Firmowy',       '1990-08-09', 'bartek.firmowy@example.com',   '500000051');
+    ('Bartek',    'Firmowy',       '1990-08-09', 'bartek.firmowy@example.com',   '500000051'),
+    -- school staff (logins only)
+    ('Adam',      'Administracyjny', '1980-01-15', 'adam.admin@example.com',     '500000061'),
+    ('Sylwia',    'Sekretarska',   '1987-10-03', 'sylwia.sekretarska@example.com', '500000062');
 
 INSERT INTO teacher (person_id, hired_on)
 SELECT id, DATE '2024-09-01' FROM person
@@ -119,5 +123,35 @@ FROM (VALUES
      ) AS x (group_name, first_name, last_name, enrolled_on, left_on)
 JOIN study_group g ON g.name = x.group_name
 JOIN person p ON p.first_name = x.first_name AND p.last_name = x.last_name;
+
+-- Logins and roles -------------------------------------------------------------
+-- Password for every demo account: Demo123!  (bcrypt hashes from password_hash()).
+-- Agnieszka has two roles: she is an adult student AND the mother of Ola.
+
+INSERT INTO user_account (person_id, password_hash)
+SELECT p.id, x.hash
+FROM (VALUES
+        ('adam.admin@example.com',         '$2y$12$qNSbwElxPlwe0x2NP0tlAOYh.wcyDi2CHLeUal6egz.4hui2Nhdcu'),
+        ('sylwia.sekretarska@example.com', '$2y$12$83xnriqhTSZkoohmA7EA6uBl9Urgr6OdcF0LcXVbJcKpti3VN0Woa'),
+        ('anna.lektorska@example.com',     '$2y$12$hprc5vCn2.zTRpwkaET7cuMtK2EKqTZ37uyUooEfRLGPDTIY4dOO.'),
+        ('ewa.testowa@example.com',        '$2y$12$bqAfjpTH.qMNW36qp5H.NeCSFfJZXmJd6mnOqj34lzjtBeCliMAZi'),
+        ('marek.dorosly@example.com',      '$2y$12$igjgNaNZkdAgAkifYuSrQ.bbLVIH9qNm.Wv.FD4SZz07LBO2bkoPu'),
+        ('agnieszka.fikcyjna@example.com', '$2y$12$l2MtDNvN1B.6i/AR.x1U/uIkFvIZOo5btODvbrTxlvejf1dA2HGUe')
+     ) AS x (email, hash)
+JOIN person p ON p.email = x.email;
+
+INSERT INTO user_role (user_id, role)
+SELECT u.id, x.role
+FROM (VALUES
+        ('adam.admin@example.com',         'ADMIN'),
+        ('sylwia.sekretarska@example.com', 'SECRETARY'),
+        ('anna.lektorska@example.com',     'TEACHER'),
+        ('ewa.testowa@example.com',        'PARENT'),
+        ('marek.dorosly@example.com',      'STUDENT'),
+        ('agnieszka.fikcyjna@example.com', 'STUDENT'),
+        ('agnieszka.fikcyjna@example.com', 'PARENT')
+     ) AS x (email, role)
+JOIN person p ON p.email = x.email
+JOIN user_account u ON u.person_id = p.id;
 
 COMMIT;

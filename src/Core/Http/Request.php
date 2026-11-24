@@ -22,6 +22,7 @@ final class Request
         private readonly array $query = [],
         private readonly array $body = [],
         private readonly array $headers = [],
+        private readonly ?string $ipAddress = null,
     ) {
     }
 
@@ -35,6 +36,7 @@ final class Request
             $_GET,
             $_POST,
             ['accept' => (string) ($_SERVER['HTTP_ACCEPT'] ?? '')],
+            isset($_SERVER['REMOTE_ADDR']) ? (string) $_SERVER['REMOTE_ADDR'] : null,
         );
     }
 
@@ -54,6 +56,12 @@ final class Request
         $value = $this->query[$key] ?? $default;
 
         return is_string($value) ? trim($value) : $default;
+    }
+
+    /** Client address, stored in the audit log. */
+    public function ipAddress(): ?string
+    {
+        return $this->ipAddress;
     }
 
     public function header(string $name): string

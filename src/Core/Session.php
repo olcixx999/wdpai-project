@@ -32,12 +32,44 @@ final class Session
         session_name(self::COOKIE_NAME);
         session_set_cookie_params([
             'lifetime' => 0, // until the browser is closed
+            ...$this->cookieOptions(),
+        ]);
+        session_start();
+    }
+
+    /**
+     * Logout: empties the session, deletes it on the server and tells the browser
+     * to delete the cookie (same name and options, expiry date in the past).
+     */
+    public function destroy(): void
+    {
+        $_SESSION = [];
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+
+        setcookie(self::COOKIE_NAME, '', ['expires' => time() - 3600, ...$this->cookieOptions()]);
+    }
+
+    /** @return array{path: string, secure: bool, httponly: bool, samesite: string} */
+    private function cookieOptions(): array
+    {
+        return [
             'path' => '/',
             'secure' => $this->config->get('APP_ENV', 'dev') === 'production',
             'httponly' => true,
             'samesite' => 'Lax',
-        ]);
-        session_start();
+        ];
+    }
+
+    /**
+     * Gives the session a new id and deletes the old one (session fixation protection).
+     * Called right after login and logout.
+     */
+    public function regenerate(): void
+    {
+        session_regenerate_id(true);
     }
 
     public function get(string $key, mixed $default = null): mixed
