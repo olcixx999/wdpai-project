@@ -25,13 +25,16 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
 </header>
 
 <?php /* novalidate: the browser's own bubbles are off; form-validation.js shows our messages instead. */ ?>
-<form class="card form" method="post" action="/students" novalidate data-validate>
+<form class="card form" method="post" action="/students" novalidate data-validate
+    data-adult-age="<?= $this->e(\App\Domain\People\Adulthood::AGE) ?>">
     <fieldset class="form-section">
         <legend class="form-section__title"><span class="step-badge" aria-hidden="true">1</span> Rodzic / opiekun</legend>
         <p class="form-section__intro">
             Jeśli rodzic ma już w szkole inne dziecko, użyj tego samego e-maila — nie powstanie drugi profil.
             Pomiń tę część dla ucznia pełnoletniego.
         </p>
+        <?php /* Filled in by student-form.js when the date of birth shows a minor. */ ?>
+        <p class="alert alert--warning" data-guardian-note hidden></p>
         <div class="form-grid">
             <?= $field('guardian_first_name', 'Imię opiekuna', ['attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
             <?= $field('guardian_last_name', 'Nazwisko opiekuna', ['attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>

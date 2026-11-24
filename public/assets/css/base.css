@@ -26,6 +26,12 @@ html {
     -webkit-text-size-adjust: 100%;
 }
 
+/* The hidden attribute always wins, even on components that set their own display
+   (.alert is flex, .icon-button is inline-flex), so JavaScript can show and hide them. */
+[hidden] {
+    display: none !important;
+}
+
 body {
     min-height: 100vh;
     background: var(--color-bg);
