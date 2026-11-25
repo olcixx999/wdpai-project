@@ -154,4 +154,27 @@ FROM (VALUES
 JOIN person p ON p.email = x.email
 JOIN user_account u ON u.person_id = p.id;
 
+-- Rooms, schedule rules and lessons ---------------------------------------------
+-- Lessons are not typed in: the generate_lessons() function creates them from the rules.
+
+INSERT INTO room (name, capacity) VALUES
+    ('Sala 1', 12),
+    ('Sala 2', 14),
+    ('Sala 3', 10);
+
+INSERT INTO schedule_rule (group_id, room_id, weekday, starts_at, ends_at, valid_from, valid_to)
+SELECT g.id, r.id, x.weekday, x.starts_at, x.ends_at, g.starts_on, g.ends_on
+FROM (VALUES
+        ('Angielski A1 – dzieci',   'Sala 1', 1, TIME '16:00', TIME '16:45'),
+        ('Angielski A1 – dzieci',   'Sala 1', 3, TIME '16:00', TIME '16:45'),
+        ('Angielski B1 – młodzież', 'Sala 2', 2, TIME '17:00', TIME '18:30'),
+        ('Angielski B1 – młodzież', 'Sala 2', 4, TIME '17:00', TIME '18:30'),
+        ('Niemiecki A2 – dorośli',  'Sala 3', 5, TIME '18:00', TIME '19:30'),
+        ('Hiszpański A1 – dorośli', 'Sala 1', 6, TIME '10:00', TIME '11:30')
+     ) AS x (group_name, room_name, weekday, starts_at, ends_at)
+JOIN study_group g ON g.name = x.group_name
+JOIN room r ON r.name = x.room_name;
+
+SELECT generate_lessons(id) FROM schedule_rule ORDER BY id;
+
 COMMIT;

@@ -8,12 +8,15 @@ use DateTimeImmutable;
 
 /**
  * A real calendar date in the format sent by <input type="date"> (YYYY-MM-DD).
- * Optionally it must not be later than $latest (e.g. a birth date cannot be in the future).
+ * Optionally it must not be later than $latest (a birth date cannot be in the future)
+ * or earlier than $earliest (a lesson cannot be moved into the past).
  */
 final class Date implements Rule
 {
-    public function __construct(private readonly ?DateTimeImmutable $latest = null)
-    {
+    public function __construct(
+        private readonly ?DateTimeImmutable $latest = null,
+        private readonly ?DateTimeImmutable $earliest = null,
+    ) {
     }
 
     public function check(string $value): ?string
@@ -27,6 +30,10 @@ final class Date implements Rule
 
         if ($this->latest !== null && $date > $this->latest) {
             return 'Data nie może być z przyszłości.';
+        }
+
+        if ($this->earliest !== null && $date < $this->earliest->setTime(0, 0)) {
+            return 'Data nie może być z przeszłości.';
         }
 
         return null;

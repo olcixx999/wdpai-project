@@ -5,21 +5,23 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Domain\Academics\Group;
+use App\Domain\Scheduling\Lesson;
 use App\Repository\GroupRepositoryInterface;
+use App\Repository\LessonRepositoryInterface;
 use DateTimeImmutable;
 
 /**
  * Collects the numbers and lists shown on the secretary's dashboard.
  *
- * Group statistics already come from the group repository. Lessons and payments
- * do not exist in the database yet, so those lists are fixed sample data
- * (synthetic names) until the scheduling and billing modules replace them.
+ * Groups and lessons come from the database. Payments do not exist yet, so the
+ * overdue list is fixed sample data (synthetic names) until the billing module.
  */
 final class DashboardService
 {
     public function __construct(
         private readonly GroupRepositoryInterface $groups,
         private readonly PaymentReviewService $reviews,
+        private readonly LessonRepositoryInterface $lessons,
     ) {
     }
 
@@ -34,18 +36,10 @@ final class DashboardService
         ];
     }
 
-    /**
-     * Sample data until the scheduling module exists.
-     *
-     * @return list<array{start: string, end: string, groupId: int, group: string, level: string, room: string, teacher: string}>
-     */
-    public function todaysLessons(): array
+    /** @return list<Lesson> today's lessons from the database, cancelled ones included (shown as such) */
+    public function todaysLessons(DateTimeImmutable $today): array
     {
-        return [
-            ['start' => '16:00', 'end' => '16:45', 'groupId' => 1, 'group' => 'Angielski A1 – dzieci', 'level' => 'A1', 'room' => 'Sala 1', 'teacher' => 'Anna Testowa'],
-            ['start' => '17:00', 'end' => '18:30', 'groupId' => 2, 'group' => 'Angielski B1 – młodzież', 'level' => 'B1', 'room' => 'Sala 2', 'teacher' => 'Jan Przykładowy'],
-            ['start' => '18:00', 'end' => '19:30', 'groupId' => 3, 'group' => 'Niemiecki A2 – dorośli', 'level' => 'A2', 'room' => 'Sala 3', 'teacher' => 'Ewa Fikcyjna'],
-        ];
+        return $this->lessons->onDay($today);
     }
 
     /**

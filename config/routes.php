@@ -7,6 +7,7 @@ use App\Domain\Auth\Role;
 use App\Http\Controller\Api\GuardianSearchController;
 use App\Http\Controller\DefaultController;
 use App\Http\Controller\GroupController;
+use App\Http\Controller\LessonController;
 use App\Http\Controller\PaymentController;
 use App\Http\Controller\SecurityController;
 use App\Http\Controller\StudentController;
@@ -28,6 +29,10 @@ return static function (Router $router): void {
     $router->post('/students', StudentController::class, 'store')->allow(...$staff);
     $router->get('/groups', GroupController::class, 'index')->allow(...$staff);
     $router->get('/groups/{id}', GroupController::class, 'show')->allow(...$staff);
+    $router->get('/lessons/{id}/edit', LessonController::class, 'edit')->allow(...$staff);
+    $router->post('/lessons/{id}/move', LessonController::class, 'move')->allow(...$staff);
+    $router->post('/lessons/{id}/cancel', LessonController::class, 'cancel')->allow(...$staff);
+    $router->post('/lessons/{id}/restore', LessonController::class, 'restore')->allow(...$staff);
     $router->get('/payments/review', PaymentController::class, 'review')->allow(...$staff);
 
     // JSON endpoints for fetch() (lab 11). Same permission rules as pages: 401 / 403 as JSON.

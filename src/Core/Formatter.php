@@ -22,6 +22,8 @@ final class Formatter
         5 => 'piątek', 6 => 'sobota', 7 => 'niedziela',
     ];
 
+    private const WEEKDAYS_SHORT = [1 => 'pon.', 2 => 'wt.', 3 => 'śr.', 4 => 'czw.', 5 => 'pt.', 6 => 'sob.', 7 => 'niedz.'];
+
     private const MONTHS = [
         1 => 'stycznia', 2 => 'lutego', 3 => 'marca', 4 => 'kwietnia', 5 => 'maja', 6 => 'czerwca',
         7 => 'lipca', 8 => 'sierpnia', 9 => 'września', 10 => 'października', 11 => 'listopada', 12 => 'grudnia',
@@ -41,6 +43,24 @@ final class Formatter
     public function phone(string $phone): string
     {
         return preg_match('/^\d{9}$/', $phone) === 1 ? implode(' ', str_split($phone, 3)) : $phone;
+    }
+
+    /** ISO weekday number → "pon." */
+    public function weekdayShort(int $isoWeekday): string
+    {
+        return self::WEEKDAYS_SHORT[$isoWeekday];
+    }
+
+    /** → "16:00" */
+    public function time(DateTimeInterface $moment): string
+    {
+        return $moment->format('H:i');
+    }
+
+    /** → "śr. 25.11, 16:00" */
+    public function dayAndTime(DateTimeInterface $moment): string
+    {
+        return sprintf('%s %s, %s', $this->weekdayShort((int) $moment->format('N')), $moment->format('d.m'), $moment->format('H:i'));
     }
 
     /** → "15.11.2026" */

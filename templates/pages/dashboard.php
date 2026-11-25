@@ -4,7 +4,7 @@
  * @var \App\Core\Formatter $format shared by index.php
  * @var \DateTimeImmutable $today
  * @var array{groups: int, students: int} $stats
- * @var list<array{start: string, end: string, groupId: int, group: string, level: string, room: string, teacher: string}> $lessons
+ * @var list<\App\Domain\Scheduling\Lesson> $lessons
  * @var list<array{payer: string, students: string, amountCents: int, dueDate: \DateTimeImmutable, daysOverdue: int}> $overdue
  * @var int $overdueTotalCents
  * @var int $toReview
@@ -48,7 +48,7 @@
         <span class="stat-card__icon" aria-hidden="true"><span class="icon">schedule</span></span>
         <span class="stat-card__value"><?= $this->e(count($lessons)) ?></span>
         <span class="stat-card__note">
-            <?= $lessons === [] ? 'brak zajęć' : 'najbliższe o ' . $this->e($lessons[0]['start']) ?>
+            <?= $lessons === [] ? 'brak zajęć' : 'pierwsze o ' . $this->e($format->time($lessons[0]->startsAt)) ?>
         </span>
     </li>
     <li class="stat-card stat-card--warning">
@@ -80,16 +80,21 @@
                 <tbody>
                     <?php foreach ($lessons as $lesson): ?>
                         <tr>
-                            <th scope="row"><?= $this->e($lesson['start']) ?>–<?= $this->e($lesson['end']) ?></th>
+                            <th scope="row">
+                                <?= $this->e($format->time($lesson->startsAt)) ?>–<?= $this->e($format->time($lesson->endsAt)) ?>
+                                <?php if ($lesson->isCancelled()): ?>
+                                    <span class="badge badge--danger"><?= $this->e($lesson->status->label()) ?></span>
+                                <?php endif; ?>
+                            </th>
                             <td data-label="Grupa">
-                                <a class="table__link" href="/groups/<?= $this->e($lesson['groupId']) ?>"><?= $this->e($lesson['group']) ?></a>
+                                <a class="table__link" href="/groups/<?= $this->e($lesson->groupId) ?>"><?= $this->e($lesson->groupName) ?></a>
                             </td>
                             <td data-label="Sala">
                                 <span class="badge badge--secondary">
-                                    <span class="icon" aria-hidden="true">meeting_room</span><?= $this->e($lesson['room']) ?>
+                                    <span class="icon" aria-hidden="true">meeting_room</span><?= $this->e($lesson->roomName) ?>
                                 </span>
                             </td>
-                            <td data-label="Lektor"><?= $this->e($lesson['teacher']) ?></td>
+                            <td data-label="Lektor"><?= $this->e($lesson->teacherName ?? 'Brak lektora') ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
