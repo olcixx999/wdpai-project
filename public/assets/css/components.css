@@ -982,3 +982,71 @@ a.badge:hover {
 .age-status:empty {
     display: none;
 }
+
+/* Live parent search (guardian-search.js) ---------------------------------------- */
+
+.guardian-search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.guardian-search[aria-busy="true"] .guardian-search__status {
+    color: var(--color-text-muted);
+}
+
+.guardian-search__status {
+    color: var(--color-text);
+    font-size: var(--text-body-sm);
+}
+
+.guardian-search__status:empty {
+    display: none;
+}
+
+.guardian-search__results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.guardian-search__results:empty {
+    display: none;
+}
+
+.guardian-search__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.guardian-search__selected {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--color-success-text);
+}
+
+.guardian-search__selected .btn {
+    margin-left: auto;
+}
+
+/* Fields filled from the database are read-only until "Zmień" is clicked. */
+.input[readonly] {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}

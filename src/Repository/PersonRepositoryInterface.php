@@ -12,6 +12,8 @@ interface PersonRepositoryInterface
     /** Case-insensitive, like the unique index on lower(email). */
     public function findIdByEmail(string $email): ?int;
 
+    public function exists(int $id): bool;
+
     /** @return int the new person's id */
     public function create(NewPerson $person): int;
 

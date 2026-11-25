@@ -16,6 +16,11 @@ final class PdoPersonRepository extends PdoRepository implements PersonRepositor
         return $rows === [] ? null : (int) $rows[0]['id'];
     }
 
+    public function exists(int $id): bool
+    {
+        return $this->fetchAll('SELECT 1 FROM person WHERE id = :id', ['id' => $id]) !== [];
+    }
+
     public function create(NewPerson $person): int
     {
         return $this->insertReturningId(

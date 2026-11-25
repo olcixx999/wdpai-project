@@ -35,6 +35,26 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
         </p>
         <?php /* Filled in by student-form.js when the date of birth shows a minor. */ ?>
         <p class="alert alert--warning" data-guardian-note hidden></p>
+
+        <?php /* Live search (guardian-search.js, fetch GET /api/guardians). Hidden without JavaScript:
+                 then the e-mail typed below still finds an existing parent on the server. */ ?>
+        <div class="guardian-search" data-guardian-search data-endpoint="/api/guardians" hidden>
+            <?= $field('guardian_search', 'Szukaj rodzica w systemie', [
+                'type' => 'search',
+                'hint' => 'E-mail, telefon lub nazwisko (co najmniej 3 znaki).',
+                // guardian_id is a hidden field, so its error is shown here.
+                'error' => $errors['guardian_search'] ?? $errors['guardian_id'] ?? null,
+                'attrs' => ['autocomplete' => 'off', 'maxlength' => 100, 'aria-controls' => 'guardian-results'],
+            ]) ?>
+            <p class="guardian-search__status" data-status role="status"></p>
+            <ul class="guardian-search__results" id="guardian-results" data-results></ul>
+            <div class="guardian-search__selected" data-selected hidden>
+                <span class="icon" aria-hidden="true">check_circle</span>
+                <p>Wybrano z systemu: <strong data-selected-name></strong>. Dziecko zostanie dopisane do tej osoby.</p>
+                <button class="btn btn--ghost" type="button" data-clear>Zmień</button>
+            </div>
+        </div>
+        <input type="hidden" name="guardian_id" value="<?= $this->e($old['guardian_id'] ?? '') ?>" data-guardian-id>
         <div class="form-grid">
             <?= $field('guardian_first_name', 'Imię opiekuna', ['attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
             <?= $field('guardian_last_name', 'Nazwisko opiekuna', ['attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
