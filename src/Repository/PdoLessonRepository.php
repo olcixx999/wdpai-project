@@ -13,14 +13,52 @@ use DateTimeZone;
 final class PdoLessonRepository extends PdoRepository implements LessonRepositoryInterface
 {
     private const SELECT = <<<'SQL'
-        SELECT l.id, l.group_id, g.name AS group_name, r.name AS room_name,
-               p.first_name || ' ' || p.last_name AS teacher_name,
+        SELECT l.id, l.group_id, g.name AS group_name, l.room_id, r.name AS room_name,
+               l.teacher_id, p.first_name || ' ' || p.last_name AS teacher_name,
                l.starts_at, l.ends_at, l.status
         FROM lesson l
         JOIN study_group g ON g.id = l.group_id
         JOIN room r ON r.id = l.room_id
         LEFT JOIN person p ON p.id = l.teacher_id
         SQL;
+
+    public function find(int $id): ?Lesson
+    {
+        return $this->map($this->fetchAll(self::SELECT . ' WHERE l.id = :id', ['id' => $id]))[0] ?? null;
+    }
+
+    public function findConflicts(int $lessonId, int $roomId, ?int $teacherId, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): array
+    {
+        // Same test as the exclusion constraints in 004_scheduling.sql, asked BEFORE saving,
+        // so the user gets a clear message naming the lesson that is in the way.
+        return $this->map($this->fetchAll(
+            self::SELECT . " WHERE l.id <> :id
+                AND l.status <> 'cancelled'
+                AND (l.room_id = :room_id OR l.teacher_id = :teacher_id)
+                AND tstzrange(l.starts_at, l.ends_at) && tstzrange(CAST(:starts_at AS timestamptz), CAST(:ends_at AS timestamptz))
+              ORDER BY l.starts_at",
+            [
+                'id' => $lessonId,
+                'room_id' => $roomId,
+                'teacher_id' => $teacherId,
+                'starts_at' => $startsAt->format(DATE_ATOM),
+                'ends_at' => $endsAt->format(DATE_ATOM),
+            ],
+        ));
+    }
+
+    public function reschedule(int $lessonId, int $roomId, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): void
+    {
+        $this->execute(
+            'UPDATE lesson SET room_id = :room_id, starts_at = :starts_at, ends_at = :ends_at WHERE id = :id',
+            ['id' => $lessonId, 'room_id' => $roomId, 'starts_at' => $startsAt->format(DATE_ATOM), 'ends_at' => $endsAt->format(DATE_ATOM)],
+        );
+    }
+
+    public function setStatus(int $lessonId, LessonStatus $status): void
+    {
+        $this->execute('UPDATE lesson SET status = :status WHERE id = :id', ['id' => $lessonId, 'status' => $status->value]);
+    }
 
     public function onDay(DateTimeImmutable $day): array
     {
@@ -80,7 +118,9 @@ final class PdoLessonRepository extends PdoRepository implements LessonRepositor
                 id: (int) $row['id'],
                 groupId: (int) $row['group_id'],
                 groupName: $row['group_name'],
+                roomId: (int) $row['room_id'],
                 roomName: $row['room_name'],
+                teacherId: $row['teacher_id'] === null ? null : (int) $row['teacher_id'],
                 teacherName: $row['teacher_name'],
                 startsAt: (new DateTimeImmutable($row['starts_at']))->setTimezone($local),
                 endsAt: (new DateTimeImmutable($row['ends_at']))->setTimezone($local),

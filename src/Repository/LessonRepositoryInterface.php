@@ -5,11 +5,26 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Domain\Scheduling\Lesson;
+use App\Domain\Scheduling\LessonStatus;
 use App\Domain\Scheduling\ScheduleRule;
 use DateTimeImmutable;
 
 interface LessonRepositoryInterface
 {
+    public function find(int $id): ?Lesson;
+
+    /**
+     * Lessons that would collide with $lessonId at the new time: same room or same teacher,
+     * overlapping time, not cancelled. The lesson itself is ignored.
+     *
+     * @return list<Lesson>
+     */
+    public function findConflicts(int $lessonId, int $roomId, ?int $teacherId, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): array;
+
+    public function reschedule(int $lessonId, int $roomId, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): void;
+
+    public function setStatus(int $lessonId, LessonStatus $status): void;
+
     /** @return list<Lesson> every lesson (also cancelled) that starts on this local day, by start time */
     public function onDay(DateTimeImmutable $day): array;
 

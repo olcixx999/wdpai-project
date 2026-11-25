@@ -83,6 +83,8 @@
                             <p class="item-list__meta"><?= $this->e($lesson->roomName) ?> · <?= $this->e($lesson->teacherName ?? 'brak lektora') ?></p>
                         </div>
                         <span class="badge <?= $lesson->isCancelled() ? 'badge--danger' : 'badge--primary' ?>"><?= $this->e($lesson->status->label()) ?></span>
+                        <a class="btn btn--ghost" href="/lessons/<?= $this->e($lesson->id) ?>/edit"
+                            aria-label="Zmień zajęcia <?= $this->e($format->dayAndTime($lesson->startsAt)) ?>">Zmień</a>
                     </li>
                 <?php endforeach; ?>
             </ul>
