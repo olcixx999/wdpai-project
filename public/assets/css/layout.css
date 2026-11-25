@@ -404,6 +404,10 @@ main {
     gap: var(--space-lg);
 }
 
+.card + .split {
+    margin-top: var(--space-lg);
+}
+
 .split > .card + .card {
     margin-top: 0; /* the grid gap already separates them */
 }

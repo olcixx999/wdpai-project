@@ -3,6 +3,8 @@
  * @var \App\Core\View $this
  * @var \App\Core\Formatter $format
  * @var \App\Domain\Academics\Group $group
+ * @var list<\App\Domain\Scheduling\ScheduleRule> $rules
+ * @var list<\App\Domain\Scheduling\Lesson> $upcoming
  */
 ?>
 <a class="back-link" href="/groups">← Wróć do listy grup</a>
@@ -44,3 +46,46 @@
         </div>
     </dl>
 </article>
+
+<div class="split">
+    <section class="card" aria-labelledby="plan-title">
+        <div class="card__header">
+            <h2 id="plan-title">Plan tygodnia</h2>
+        </div>
+        <?php if ($rules === []): ?>
+            <p class="empty-state">Grupa nie ma jeszcze planu zajęć.</p>
+        <?php else: ?>
+            <ul class="item-list">
+                <?php foreach ($rules as $rule): ?>
+                    <li class="item-list__item">
+                        <p class="item-list__title"><?= $this->e($format->weekdayShort($rule->weekday)) ?> <?= $this->e($rule->startsAt) ?>–<?= $this->e($rule->endsAt) ?></p>
+                        <span class="badge badge--secondary">
+                            <span class="icon" aria-hidden="true">meeting_room</span><?= $this->e($rule->roomName) ?>
+                        </span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
+
+    <section class="card" aria-labelledby="upcoming-title">
+        <div class="card__header">
+            <h2 id="upcoming-title">Najbliższe zajęcia</h2>
+        </div>
+        <?php if ($upcoming === []): ?>
+            <p class="empty-state">Brak zaplanowanych zajęć.</p>
+        <?php else: ?>
+            <ul class="item-list">
+                <?php foreach ($upcoming as $lesson): ?>
+                    <li class="item-list__item">
+                        <div>
+                            <p class="item-list__title"><?= $this->e($format->dayAndTime($lesson->startsAt)) ?>–<?= $this->e($format->time($lesson->endsAt)) ?></p>
+                            <p class="item-list__meta"><?= $this->e($lesson->roomName) ?> · <?= $this->e($lesson->teacherName ?? 'brak lektora') ?></p>
+                        </div>
+                        <span class="badge <?= $lesson->isCancelled() ? 'badge--danger' : 'badge--primary' ?>"><?= $this->e($lesson->status->label()) ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
+</div>

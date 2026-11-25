@@ -41,7 +41,7 @@ final class DefaultController extends AppController
             'pageTitle' => 'Pulpit',
             'today' => $today,
             'stats' => $this->dashboard->groupStats(),
-            'lessons' => $this->dashboard->todaysLessons(),
+            'lessons' => $this->dashboard->todaysLessons($today),
             'overdue' => $overdue,
             'overdueTotalCents' => array_sum(array_column($overdue, 'amountCents')),
             'toReview' => $this->dashboard->paymentsToReview($today),

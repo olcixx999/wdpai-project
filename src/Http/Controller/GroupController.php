@@ -9,12 +9,15 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\View;
 use App\Repository\GroupRepositoryInterface;
+use App\Repository\LessonRepositoryInterface;
+use DateTimeImmutable;
 
 final class GroupController extends AppController
 {
     public function __construct(
         View $view,
         private readonly GroupRepositoryInterface $groups,
+        private readonly LessonRepositoryInterface $lessons,
     ) {
         parent::__construct($view);
     }
@@ -39,6 +42,8 @@ final class GroupController extends AppController
         return $this->render('groups/show', [
             'pageTitle' => $group->name,
             'group' => $group,
+            'rules' => $this->lessons->rulesForGroup($id),
+            'upcoming' => $this->lessons->upcomingForGroup($id, new DateTimeImmutable(), 6),
         ]);
     }
 }
