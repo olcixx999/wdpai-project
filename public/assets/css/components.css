@@ -451,6 +451,27 @@
     background: var(--color-surface-hover);
 }
 
+/* × on a message: pushed to the right end, at least 24x24 px (WCAG 2.5.8). */
+.alert__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    margin: -0.25rem -0.25rem -0.25rem auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.alert__close:hover {
+    opacity: 0.7; /* works on every alert colour without a new token */
+}
+
 .alert__title {
     font-weight: var(--weight-semibold);
 }
@@ -503,6 +524,33 @@
 
 .input-group > .input {
     padding-left: 2.5rem;
+}
+
+/* A button inside the field on the right (show password). */
+.input-group--action > .input {
+    padding-right: 3rem;
+}
+
+.input-group__action {
+    position: absolute;
+    top: 50%;
+    right: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.input-group__action:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text-strong);
 }
 
 /* Inline list of small badges */

@@ -14,6 +14,7 @@ $messages = $flash->take();
             <p class="alert <?= $item['type'] === 'error' ? 'alert--error' : 'alert--success' ?>">
                 <span class="icon" aria-hidden="true"><?= $item['type'] === 'error' ? 'error' : 'check_circle' ?></span>
                 <span><?= $this->e($item['message']) ?></span>
+                <?= $this->partial('alert-close') ?>
             </p>
         <?php endforeach; ?>
     </div>

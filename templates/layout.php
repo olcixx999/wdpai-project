@@ -15,7 +15,7 @@
 <body>
     <?= $this->partial('header') ?>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
         <?= $this->partial('flash') ?>
         <?= $content ?>
     </main>

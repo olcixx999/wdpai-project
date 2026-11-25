@@ -36,6 +36,7 @@ $describedBy = static fn (string $field): ?string => isset($errors[$field])
                 <p class="alert__title">Błąd logowania</p>
                 <p><?= $this->e($error) ?></p>
             </div>
+            <?= $this->partial('alert-close') ?>
         </div>
     <?php endif; ?>
 
@@ -55,11 +56,17 @@ $describedBy = static fn (string $field): ?string => isset($errors[$field])
 
         <div class="field">
             <label class="field__label" for="password">Hasło <span class="field__required" aria-hidden="true">*</span></label>
-            <div class="input-group">
+            <div class="input-group input-group--action">
                 <span class="icon" aria-hidden="true">lock</span>
                 <input class="input" type="password" id="password" name="password"
                     autocomplete="current-password" required
                     <?= $describedBy('password') !== null ? 'aria-invalid="true" aria-describedby="' . $describedBy('password') . '"' : '' ?>>
+                <?php /* Hidden until password-toggle.js starts. */ ?>
+                <button class="input-group__action" type="button" data-password-toggle
+                    aria-controls="password" aria-pressed="false" hidden>
+                    <span class="icon" aria-hidden="true">visibility</span>
+                    <span class="visually-hidden">Pokaż hasło</span>
+                </button>
             </div>
             <?php if (isset($errors['password'])): ?>
                 <p class="field__error" id="password-error"><?= $this->e($errors['password']) ?></p>
