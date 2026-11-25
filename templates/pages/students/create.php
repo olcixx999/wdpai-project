@@ -78,7 +78,7 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
         <p class="field__hint"><span class="field__required" aria-hidden="true">*</span> Pola wymagane.</p>
         <div class="form-actions__buttons">
             <a class="btn btn--outline" href="/students">Anuluj</a>
-            <button class="btn btn--primary" type="submit">
+            <button class="btn btn--primary" type="submit" data-busy-label="Zapisywanie…">
                 <span class="icon" aria-hidden="true">check</span> Zapisz ucznia
             </button>
         </div>

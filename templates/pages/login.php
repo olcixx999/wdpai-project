@@ -73,7 +73,7 @@ $describedBy = static fn (string $field): ?string => isset($errors[$field])
             <?php endif; ?>
         </div>
 
-        <button class="btn btn--primary btn--block btn--lg" type="submit">
+        <button class="btn btn--primary btn--block btn--lg" type="submit" data-busy-label="Logowanie…">
             Zaloguj
             <span class="icon" aria-hidden="true">arrow_forward</span>
         </button>

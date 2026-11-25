@@ -70,6 +70,12 @@
     transition: background-color 0.15s, border-color 0.15s;
 }
 
+/* Disabled while a form is being sent (submit-lock.js): visibly paused, not clickable. */
+.btn:disabled {
+    cursor: progress;
+    opacity: 0.7;
+}
+
 .btn--primary {
     background: var(--color-primary);
     color: var(--color-on-primary);
