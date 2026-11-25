@@ -45,6 +45,12 @@ erDiagram
     person ||--o| user_account : "loguje się jako"
     user_account ||--|{ user_role : "ma role"
     user_account |o--o{ audit_log : "wykonał"
+    study_group ||--o{ schedule_rule : "plan tygodnia"
+    room ||--o{ schedule_rule : "sala"
+    study_group ||--o{ lesson : "zajęcia"
+    schedule_rule |o--o{ lesson : "wygenerowane z"
+    room ||--o{ lesson : "odbywa się w"
+    teacher |o--o{ lesson : "prowadzi"
 
     person {
         integer id PK
@@ -131,6 +137,31 @@ erDiagram
         inet ip_address
         timestamptz created_at
     }
+    room {
+        integer id PK
+        varchar name UK
+        smallint capacity
+    }
+    schedule_rule {
+        integer id PK
+        integer group_id FK
+        integer room_id FK
+        smallint weekday "1 = poniedziałek ... 7 = niedziela"
+        time starts_at
+        time ends_at
+        date valid_from
+        date valid_to
+    }
+    lesson {
+        integer id PK
+        integer group_id FK
+        integer schedule_rule_id FK "NULL = zajęcia dodane ręcznie"
+        integer room_id FK
+        integer teacher_id FK
+        timestamptz starts_at
+        timestamptz ends_at
+        varchar status "planned | held | cancelled"
+    }
 ```
 
 ### Najważniejsze decyzje
@@ -143,6 +174,8 @@ erDiagram
 - Tabela grup nazywa się `study_group`, bo `group` jest słowem zastrzeżonym w SQL.
 - **Konto należy do osoby, nie do roli** (`user_account` 1:1 z `person`, e-mail logowania to `person.email`). Role (`user_role`) mówią, *co* wolno; relacje (opiekun, zapis do grupy) mówią, *czyje* dane widać. Jedna osoba może mieć kilka ról.
 - **`audit_log`** zapisuje logowania, wylogowania i zmiany danych; wiersze tylko się dopisuje.
+- **Reguła planu generuje prawdziwe zajęcia.** Funkcja SQL `generate_lessons(rule_id)` tworzy wiersz `lesson` dla każdego pasującego dnia tygodnia (czas lokalny Europe/Warsaw, także po zmianie czasu). Odwołanie lub przeniesienie jednych zajęć nie zmienia reguły. Ponowne wywołanie nic nie dubluje (`UNIQUE (schedule_rule_id, starts_at)`).
+- **Brak nakładania się zajęć** pilnuje sama baza: ograniczenia `EXCLUDE USING gist` (rozszerzenie `btree_gist`) dla sali i dla lektora na zakresie czasu `tstzrange`. Odwołane zajęcia nie blokują terminu.
 
 ### Akcje `ON DELETE`
 
@@ -159,6 +192,11 @@ erDiagram
 | `user_account.person_id` → `person` | `CASCADE` | konto bez osoby nie ma sensu |
 | `user_role.user_id` → `user_account` | `CASCADE` | rola to tylko dodatek do konta |
 | `audit_log.user_id` → `user_account` | `SET NULL` | historia zostaje po usunięciu konta |
+| `schedule_rule.group_id` → `study_group` | `CASCADE` | reguła to tylko konfiguracja grupy |
+| `schedule_rule.room_id`, `lesson.room_id` → `room` | `RESTRICT` | sala w użyciu nie może zniknąć |
+| `lesson.group_id` → `study_group` | `RESTRICT` | zajęcia są podstawą obecności, opłat i wypłat |
+| `lesson.schedule_rule_id` → `schedule_rule` | `SET NULL` | po usunięciu reguły istniejące zajęcia zostają |
+| `lesson.teacher_id` → `teacher` | `SET NULL` | historia zajęć zostaje bez lektora |
 
 ## Import bazy i dane demo
 
@@ -167,7 +205,7 @@ wszystkie pliki `database/migrations/*.sql` po kolei, a potem `database/seed.sql
 
 | Plik | Zawartość |
 |---|---|
-| `database/migrations/` | zmiany schematu w kolejności (`001_people.sql`, `002_academics.sql`, `003_auth.sql`) |
+| `database/migrations/` | zmiany schematu w kolejności (`001_people.sql`, `002_academics.sql`, `003_auth.sql`, `004_scheduling.sql`) |
 | `database/schema.sql` | pełny schemat (wszystkie migracje w jednym pliku) |
 | `database/seed.sql` | fikcyjne dane demo |
 
@@ -197,6 +235,7 @@ Dane demo (wszystkie fikcyjne):
 | Firma Testowa Sp. z o.o. | firma | Bartek | płatnik firmowy |
 
 Lektorzy: Anna Lektorska, Jan Nauczycielski, Beata Wykładowa. Grupy: 4, zapisy: 8 (w tym jeden zakończony).
+Sale: 3, reguły planu: 6, zajęcia: 260 (wygenerowane funkcją `generate_lessons` na rok szkolny 2026/2027).
 
 ### Konta demo
 
