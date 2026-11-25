@@ -203,6 +203,12 @@ body {
 
 /* Content and footer --------------------------------------------------------- */
 
+/* <main tabindex="-1"> can receive focus from scripts (e.g. after closing a message);
+   it is not a control, so no focus frame is drawn around the whole content. */
+main:focus {
+    outline: none;
+}
+
 main {
     display: block;
     max-width: var(--container-max);

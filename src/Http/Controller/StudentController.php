@@ -57,6 +57,7 @@ final class StudentController extends AppController
             'relations' => NewStudentForm::RELATIONS,
             'old' => $this->flash->recall('old'),
             'errors' => $this->flash->recall('errors'),
+            'today' => (new DateTimeImmutable('today'))->format('Y-m-d'),
         ]);
     }
 

@@ -19,7 +19,7 @@
         <?= $this->partial('theme-toggle') ?>
     </header>
 
-    <main id="main" class="auth-main">
+    <main id="main" tabindex="-1" class="auth-main">
         <?= $this->partial('flash') ?>
         <?= $content ?>
     </main>

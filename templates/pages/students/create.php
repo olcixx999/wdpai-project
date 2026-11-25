@@ -5,6 +5,7 @@
  * @var array<string, string> $relations
  * @var array<string, string> $old values typed before a failed submit (lab 6)
  * @var array<string, string> $errors field name => message (lab 6)
+ * @var string $today Y-m-d, the latest allowed date of birth
  */
 $field = fn (string $name, string $label, array $options = []): string => $this->partial('field', [
     'name' => $name,
@@ -23,13 +24,17 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
     </div>
 </header>
 
-<form class="card form" method="post" action="/students" novalidate>
+<?php /* novalidate: the browser's own bubbles are off; form-validation.js shows our messages instead. */ ?>
+<form class="card form" method="post" action="/students" novalidate data-validate
+    data-adult-age="<?= $this->e(\App\Domain\People\Adulthood::AGE) ?>">
     <fieldset class="form-section">
         <legend class="form-section__title"><span class="step-badge" aria-hidden="true">1</span> Rodzic / opiekun</legend>
         <p class="form-section__intro">
             Jeśli rodzic ma już w szkole inne dziecko, użyj tego samego e-maila — nie powstanie drugi profil.
             Pomiń tę część dla ucznia pełnoletniego.
         </p>
+        <?php /* Filled in by student-form.js when the date of birth shows a minor. */ ?>
+        <p class="alert alert--warning" data-guardian-note hidden></p>
         <div class="form-grid">
             <?= $field('guardian_first_name', 'Imię opiekuna', ['attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
             <?= $field('guardian_last_name', 'Nazwisko opiekuna', ['attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
@@ -44,7 +49,7 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
         <div class="form-grid">
             <?= $field('first_name', 'Imię', ['required' => true, 'attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
             <?= $field('last_name', 'Nazwisko', ['required' => true, 'attrs' => ['autocomplete' => 'off', 'maxlength' => 100]]) ?>
-            <?= $field('date_of_birth', 'Data urodzenia', ['type' => 'date', 'required' => true, 'hint' => 'Na tej podstawie system liczy wiek i pełnoletność.']) ?>
+            <?= $field('date_of_birth', 'Data urodzenia', ['type' => 'date', 'required' => true, 'hint' => 'Na tej podstawie system liczy wiek i pełnoletność.', 'attrs' => ['max' => $today]]) ?>
             <?= $field('email', 'E-mail ucznia', ['type' => 'email', 'hint' => 'Tylko dla ucznia pełnoletniego.', 'attrs' => ['autocomplete' => 'off', 'maxlength' => 254]]) ?>
         </div>
     </fieldset>
@@ -73,7 +78,7 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
         <p class="field__hint"><span class="field__required" aria-hidden="true">*</span> Pola wymagane.</p>
         <div class="form-actions__buttons">
             <a class="btn btn--outline" href="/students">Anuluj</a>
-            <button class="btn btn--primary" type="submit">
+            <button class="btn btn--primary" type="submit" data-busy-label="Zapisywanie…">
                 <span class="icon" aria-hidden="true">check</span> Zapisz ucznia
             </button>
         </div>
