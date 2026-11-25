@@ -10,6 +10,7 @@ use App\Core\Validation\Rule\Email;
 use App\Core\Validation\Rule\InList;
 use App\Core\Validation\Rule\MaxLength;
 use App\Core\Validation\Rule\Phone;
+use App\Core\Validation\Rule\PositiveInteger;
 use App\Core\Validation\Rule\Required;
 use App\Core\Validation\Rule\Rule;
 use App\Core\Validation\ValidationResult;
@@ -35,7 +36,7 @@ final class NewStudentForm
     ];
 
     private const GUARDIAN_FIELDS = [
-        'guardian_first_name', 'guardian_last_name', 'guardian_email', 'guardian_phone', 'guardian_relation',
+        'guardian_id', 'guardian_first_name', 'guardian_last_name', 'guardian_email', 'guardian_phone', 'guardian_relation',
     ];
 
     public function __construct(
@@ -80,7 +81,7 @@ final class NewStudentForm
     public function toRegistration(array $values): StudentRegistration
     {
         $optional = static fn (string $field): ?string => $values[$field] !== '' ? $values[$field] : null;
-        $hasGuardian = $values['guardian_last_name'] !== '';
+        $hasGuardian = $values['guardian_last_name'] !== '' || $values['guardian_id'] !== '';
 
         return new StudentRegistration(
             student: new NewPerson(
@@ -90,13 +91,14 @@ final class NewStudentForm
                 $optional('email'),
             ),
             groupId: (int) $values['group_id'],
-            guardian: $hasGuardian ? new NewPerson(
+            guardian: $values['guardian_last_name'] !== '' ? new NewPerson(
                 $values['guardian_first_name'],
                 $values['guardian_last_name'],
                 email: $optional('guardian_email'),
                 phone: $optional('guardian_phone'),
             ) : null,
             relation: $hasGuardian ? $values['guardian_relation'] : null,
+            existingGuardianId: $values['guardian_id'] !== '' ? (int) $values['guardian_id'] : null,
         );
     }
 
@@ -104,6 +106,7 @@ final class NewStudentForm
     private function rules(DateTimeImmutable $today): array
     {
         return [
+            'guardian_id' => [new PositiveInteger()],
             'guardian_first_name' => [new MaxLength(100)],
             'guardian_last_name' => [new MaxLength(100)],
             'guardian_email' => [new MaxLength(254), new Email()],
@@ -137,6 +140,12 @@ final class NewStudentForm
 
         $errors = [];
         $missing = $hasGuardian ? 'To pole jest wymagane.' : 'Uczeń niepełnoletni musi mieć opiekuna.';
+
+        // A guardian chosen from the search already has a name and contact in the database;
+        // only the relation to this child is new.
+        if ($values['guardian_id'] !== '') {
+            return $values['guardian_relation'] === '' ? ['guardian_relation' => $missing] : [];
+        }
 
         foreach (['guardian_first_name', 'guardian_last_name', 'guardian_relation'] as $field) {
             if ($values[$field] === '') {

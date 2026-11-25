@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Routing\Router;
 use App\Domain\Auth\Role;
+use App\Http\Controller\Api\GuardianSearchController;
 use App\Http\Controller\DefaultController;
 use App\Http\Controller\GroupController;
 use App\Http\Controller\PaymentController;
@@ -28,4 +29,7 @@ return static function (Router $router): void {
     $router->get('/groups', GroupController::class, 'index')->allow(...$staff);
     $router->get('/groups/{id}', GroupController::class, 'show')->allow(...$staff);
     $router->get('/payments/review', PaymentController::class, 'review')->allow(...$staff);
+
+    // JSON endpoints for fetch() (lab 11). Same permission rules as pages: 401 / 403 as JSON.
+    $router->get('/api/guardians', GuardianSearchController::class, 'search')->allow(...$staff);
 };

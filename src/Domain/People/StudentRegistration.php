@@ -13,6 +13,8 @@ final class StudentRegistration
         public readonly ?NewPerson $guardian = null,
         /** one of guardianship.relation: mother, father, legal_guardian, other */
         public readonly ?string $relation = null,
+        /** a guardian chosen in the live search: link to this person instead of creating one */
+        public readonly ?int $existingGuardianId = null,
     ) {
     }
 }

@@ -4,6 +4,7 @@
  */
 import { initDismiss } from './dismiss.js';
 import { initFormValidation } from './form-validation.js';
+import { initGuardianSearch } from './guardian-search.js';
 import { initPasswordToggle } from './password-toggle.js';
 import { initStudentForm } from './student-form.js';
 import { initSubmitLock } from './submit-lock.js';
@@ -12,6 +13,7 @@ import { initThemeToggle } from './theme.js';
 initThemeToggle();
 initFormValidation();
 initStudentForm();
+initGuardianSearch();
 initPasswordToggle();
 initDismiss();
 initSubmitLock();

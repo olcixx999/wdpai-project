@@ -10,6 +10,7 @@ use App\Core\Http\Response;
 use App\Core\View;
 use App\Domain\Academics\GroupFullException;
 use App\Domain\People\DuplicateEmailException;
+use App\Domain\People\UnknownGuardianException;
 use App\Http\Form\NewStudentForm;
 use App\Repository\GroupRepositoryInterface;
 use App\Repository\StudentRepositoryInterface;
@@ -82,6 +83,11 @@ final class StudentController extends AppController
             );
         } catch (GroupFullException) {
             return $this->backToForm($result->values, ['group_id' => 'W tej grupie właśnie zabrakło miejsc. Wybierz inną grupę.']);
+        } catch (UnknownGuardianException) {
+            return $this->backToForm(
+                [...$result->values, 'guardian_id' => ''],
+                ['guardian_search' => 'Wybranego opiekuna nie ma w systemie. Wyszukaj go ponownie.'],
+            );
         } catch (DuplicateEmailException) {
             return $this->backToForm($result->values, ['email' => 'Ten adres e-mail ma już inna osoba w systemie.']);
         }
