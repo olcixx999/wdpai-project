@@ -33,12 +33,15 @@ $monthName = $format->monthYear($period->firstDay);
 
     <?php if ($run->blockers !== []): ?>
         <div class="alert alert--warning" role="status">
-            <p class="alert__title">Tego miesiąca nie można jeszcze rozliczyć</p>
-            <ul>
-                <?php foreach ($run->blockers as $blocker): ?>
-                    <li><?= $this->e($blocker) ?></li>
-                <?php endforeach; ?>
-            </ul>
+            <span class="icon" aria-hidden="true">warning</span>
+            <div>
+                <p class="alert__title">Tego miesiąca nie można jeszcze rozliczyć</p>
+                <ul>
+                    <?php foreach ($run->blockers as $blocker): ?>
+                        <li><?= $this->e($blocker) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
         </div>
     <?php endif; ?>
 
