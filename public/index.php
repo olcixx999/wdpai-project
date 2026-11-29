@@ -20,11 +20,13 @@ use App\Http\Navigation;
 use App\Repository\AttendanceRepositoryInterface;
 use App\Repository\AuditLogInterface;
 use App\Repository\BillingProfileRepositoryInterface;
+use App\Repository\ChargeRepositoryInterface;
 use App\Repository\GroupRepositoryInterface;
 use App\Repository\LessonRepositoryInterface;
 use App\Repository\PdoAttendanceRepository;
 use App\Repository\PdoAuditLog;
 use App\Repository\PdoBillingProfileRepository;
+use App\Repository\PdoChargeRepository;
 use App\Repository\PdoGroupRepository;
 use App\Repository\PdoLessonRepository;
 use App\Repository\PdoPersonRepository;
@@ -56,6 +58,7 @@ $container->set(PersonRepositoryInterface::class, static fn (): PersonRepository
 $container->set(UserRepositoryInterface::class, static fn (): UserRepositoryInterface => $container->get(PdoUserRepository::class));
 $container->set(AttendanceRepositoryInterface::class, static fn (): AttendanceRepositoryInterface => $container->get(PdoAttendanceRepository::class));
 $container->set(AuditLogInterface::class, static fn (): AuditLogInterface => $container->get(PdoAuditLog::class));
+$container->set(ChargeRepositoryInterface::class, static fn (): ChargeRepositoryInterface => $container->get(PdoChargeRepository::class));
 $container->set(BillingProfileRepositoryInterface::class, static fn (): BillingProfileRepositoryInterface => $container->get(PdoBillingProfileRepository::class));
 
 $router = $container->get(Router::class);

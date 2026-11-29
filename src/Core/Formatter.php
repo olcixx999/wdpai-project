@@ -29,6 +29,17 @@ final class Formatter
         7 => 'lipca', 8 => 'sierpnia', 9 => 'września', 10 => 'października', 11 => 'listopada', 12 => 'grudnia',
     ];
 
+    private const MONTHS_NOMINATIVE = [
+        1 => 'styczeń', 2 => 'luty', 3 => 'marzec', 4 => 'kwiecień', 5 => 'maj', 6 => 'czerwiec',
+        7 => 'lipiec', 8 => 'sierpień', 9 => 'wrzesień', 10 => 'październik', 11 => 'listopad', 12 => 'grudzień',
+    ];
+
+    /** → "październik 2026" (a billed month) */
+    public function monthYear(DateTimeInterface $date): string
+    {
+        return self::MONTHS_NOMINATIVE[(int) $date->format('n')] . ' ' . $date->format('Y');
+    }
+
     /** 180000 → "1 800,00 zł" */
     public function money(int $cents): string
     {
