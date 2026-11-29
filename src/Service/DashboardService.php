@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Domain\Academics\Group;
+use App\Domain\Billing\OverdueBalance;
 use App\Domain\Scheduling\Lesson;
+use App\Repository\ChargeRepositoryInterface;
 use App\Repository\GroupRepositoryInterface;
 use App\Repository\LessonRepositoryInterface;
 use DateTimeImmutable;
@@ -13,8 +15,8 @@ use DateTimeImmutable;
 /**
  * Collects the numbers and lists shown on the secretary's dashboard.
  *
- * Groups and lessons come from the database. Payments do not exist yet, so the
- * overdue list is fixed sample data (synthetic names) until the billing module.
+ * Groups, lessons and overdue charges come from the database. The review queue is
+ * still sample data until the bank import and allocator exist.
  */
 final class DashboardService
 {
@@ -22,6 +24,7 @@ final class DashboardService
         private readonly GroupRepositoryInterface $groups,
         private readonly PaymentReviewService $reviews,
         private readonly LessonRepositoryInterface $lessons,
+        private readonly ChargeRepositoryInterface $charges,
     ) {
     }
 
@@ -43,22 +46,21 @@ final class DashboardService
     }
 
     /**
-     * Sample data until the billing module exists. Amounts are integer cents.
-     * Due dates are counted back from $today, so the "days overdue" always match.
+     * Payers with charges past their due date (from the v_billing_profile_balance view).
      *
      * @return list<array{payer: string, students: string, amountCents: int, dueDate: DateTimeImmutable, daysOverdue: int}>
      */
     public function overduePayments(DateTimeImmutable $today): array
     {
-        $rows = [
-            ['payer' => 'Ewa Testowa', 'students' => 'Kasia i Tomek Testowi', 'amountCents' => 70000, 'daysOverdue' => 14],
-            ['payer' => 'Halina Przykładowa', 'students' => 'Zosia Przykładowa', 'amountCents' => 35000, 'daysOverdue' => 9],
-            ['payer' => 'Marek Dorosły', 'students' => 'Marek Dorosły', 'amountCents' => 32000, 'daysOverdue' => 3],
-        ];
-
         return array_map(
-            static fn (array $row): array => [...$row, 'dueDate' => $today->modify("-{$row['daysOverdue']} days")],
-            $rows,
+            static fn (OverdueBalance $balance): array => [
+                'payer' => $balance->payerName,
+                'students' => implode(', ', $balance->studentNames),
+                'amountCents' => $balance->overdueCents,
+                'dueDate' => $balance->oldestDueDate,
+                'daysOverdue' => (int) $balance->oldestDueDate->diff($today)->days,
+            ],
+            $this->charges->overdue($today),
         );
     }
 
