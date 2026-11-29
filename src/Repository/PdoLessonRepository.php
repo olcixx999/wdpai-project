@@ -60,15 +60,28 @@ final class PdoLessonRepository extends PdoRepository implements LessonRepositor
         $this->execute('UPDATE lesson SET status = :status WHERE id = :id', ['id' => $lessonId, 'status' => $status->value]);
     }
 
-    public function onDay(DateTimeImmutable $day): array
+    public function onDay(DateTimeImmutable $day, ?int $teacherId = null): array
     {
         // A local day (00:00–24:00 in Warsaw) as an exact range of moments in time;
         // the ISO 8601 format carries the time-zone offset to PostgreSQL.
         $from = $day->setTime(0, 0);
 
+        // ":teacher_id IS NULL OR ..." keeps one query for both cases; the cast tells
+        // PostgreSQL the parameter's type when it is NULL.
         return $this->map($this->fetchAll(
-            self::SELECT . ' WHERE l.starts_at >= :from AND l.starts_at < :to ORDER BY l.starts_at, g.name',
-            ['from' => $from->format(DATE_ATOM), 'to' => $from->modify('+1 day')->format(DATE_ATOM)],
+            self::SELECT . ' WHERE l.starts_at >= :from AND l.starts_at < :to
+                AND (CAST(:teacher_id AS integer) IS NULL OR l.teacher_id = :teacher_id)
+              ORDER BY l.starts_at, g.name',
+            ['from' => $from->format(DATE_ATOM), 'to' => $from->modify('+1 day')->format(DATE_ATOM), 'teacher_id' => $teacherId],
+        ));
+    }
+
+    public function awaitingAttendance(int $teacherId, DateTimeImmutable $now, int $limit): array
+    {
+        return $this->map($this->fetchAll(
+            self::SELECT . " WHERE l.teacher_id = :teacher_id AND l.status = 'planned' AND l.starts_at <= :now
+              ORDER BY l.starts_at LIMIT :limit",
+            ['teacher_id' => $teacherId, 'now' => $now->format(DATE_ATOM), 'limit' => $limit],
         ));
     }
 
