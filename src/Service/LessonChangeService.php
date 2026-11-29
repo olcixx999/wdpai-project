@@ -38,6 +38,7 @@ final class LessonChangeService
         if ($lesson->isCancelled()) {
             throw new LessonNotEditableException('Te zajęcia są już odwołane.');
         }
+        $this->assertNotHeld($lesson);
 
         $this->database->transaction(function () use ($lesson, $actorUserId): void {
             $this->lessons->setStatus($lesson->id, LessonStatus::Cancelled);
@@ -65,6 +66,7 @@ final class LessonChangeService
         if ($lesson->isCancelled()) {
             throw new LessonNotEditableException('Odwołanych zajęć nie można przenieść. Najpierw je przywróć.');
         }
+        $this->assertNotHeld($lesson);
 
         $this->guarded(function () use ($lesson, $roomId, $startsAt, $endsAt, $actorUserId): void {
             $this->assertFree($lesson, $roomId, $startsAt, $endsAt);
@@ -76,6 +78,14 @@ final class LessonChangeService
                 'to_room_id' => $roomId,
             ]);
         });
+    }
+
+    /** A held lesson has attendance for its date, which billing and teacher pay rely on. */
+    private function assertNotHeld(Lesson $lesson): void
+    {
+        if ($lesson->isHeld()) {
+            throw new LessonNotEditableException('Zajęcia mają już wpisaną obecność, więc nie można ich przenieść ani odwołać.');
+        }
     }
 
     private function assertFree(Lesson $lesson, int $roomId, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): void

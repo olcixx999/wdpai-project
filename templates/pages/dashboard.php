@@ -75,6 +75,7 @@
                         <th scope="col">Grupa</th>
                         <th scope="col">Sala</th>
                         <th scope="col">Lektor</th>
+                        <th scope="col"><span class="visually-hidden">Obecność</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -95,6 +96,7 @@
                                 </span>
                             </td>
                             <td data-label="Lektor"><?= $this->e($lesson->teacherName ?? 'Brak lektora') ?></td>
+                            <td><?= $this->partial('attendance-link', ['lesson' => $lesson]) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

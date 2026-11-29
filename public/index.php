@@ -67,6 +67,8 @@ $container->get(Session::class)->start();
 
 $request = Request::fromGlobals();
 $container->get(View::class)->share('currentPath', $request->path());
+// One "now" for the whole request, so every template compares lessons with the same moment.
+$container->get(View::class)->share('now', new DateTimeImmutable());
 $container->get(View::class)->share('format', $container->get(Formatter::class));
 $container->get(View::class)->share('flash', $container->get(Flash::class));
 $container->get(View::class)->share('auth', $container->get(AuthService::class));

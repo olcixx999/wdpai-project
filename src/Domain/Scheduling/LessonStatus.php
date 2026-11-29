@@ -19,4 +19,14 @@ enum LessonStatus: string
             self::Cancelled => 'Odwołane',
         };
     }
+
+    /** Colour of the status badge: the "badge--{tone}" CSS class. */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Planned => 'primary',
+            self::Held => 'success',
+            self::Cancelled => 'danger',
+        };
+    }
 }

@@ -26,7 +26,7 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
             Zmiana dotyczy tylko tych jednych zajęć, nie planu tygodnia.
         </p>
     </div>
-    <span class="badge <?= $lesson->isCancelled() ? 'badge--danger' : 'badge--primary' ?>"><?= $this->e($lesson->status->label()) ?></span>
+    <span class="badge badge--<?= $this->e($lesson->status->tone()) ?>"><?= $this->e($lesson->status->label()) ?></span>
 </header>
 
 <div class="split">
@@ -37,6 +37,8 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
 
         <?php if ($lesson->isCancelled()): ?>
             <p class="empty-state">Odwołanych zajęć nie można przenieść. Najpierw je przywróć.</p>
+        <?php elseif ($lesson->isHeld()): ?>
+            <p class="empty-state">Zajęcia mają już wpisaną obecność, więc zostają w tym terminie.</p>
         <?php else: ?>
             <form class="form" method="post" action="/lessons/<?= $this->e($lesson->id) ?>/move" novalidate data-validate>
                 <div class="form-grid">
@@ -63,6 +65,12 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
             <div><dt>Sala</dt><dd><?= $this->e($lesson->roomName) ?></dd></div>
             <div><dt>Lektor</dt><dd><?= $this->e($lesson->teacherName ?? 'Brak lektora') ?></dd></div>
         </dl>
+        <?php if ($lesson->isHeld()): ?>
+            <div class="card__footer">
+                <p class="field__hint">Zajęcia się odbyły. Obecność można poprawić.</p>
+                <?= $this->partial('attendance-link', ['lesson' => $lesson]) ?>
+            </div>
+        <?php else: ?>
         <form class="card__footer" method="post"
             action="/lessons/<?= $this->e($lesson->id) ?>/<?= $lesson->isCancelled() ? 'restore' : 'cancel' ?>">
             <p class="field__hint">
@@ -76,5 +84,6 @@ $field = fn (string $name, string $label, array $options = []): string => $this-
                 <button class="btn btn--danger" type="submit">Odwołaj zajęcia</button>
             <?php endif; ?>
         </form>
+        <?php endif; ?>
     </section>
 </div>
