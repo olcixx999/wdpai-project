@@ -1062,28 +1062,29 @@ a.badge:hover {
     list-style: none;
 }
 
-.attendance-row {
-    min-width: 0; /* fieldsets otherwise refuse to shrink on narrow screens */
-    margin: 0;
+/* The padding and background sit on the <li>: a legend is drawn in the fieldset's
+   border area, so padding on the fieldset itself would push the choices but not the name. */
+.attendance-list > li {
     padding: var(--space-md);
-    border: 0;
     border-radius: var(--radius-md);
     background: var(--color-bg);
 }
 
-/* A floated legend is laid out like a normal block inside the fieldset's padding
-   (a legend cannot be a flex item, so the row is built with a float instead). */
+.attendance-row {
+    min-width: 0; /* fieldsets otherwise refuse to shrink on narrow screens */
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
 .attendance-row__name {
-    float: left;
-    width: 100%;
     margin-bottom: var(--space-sm);
     padding: 0;
     color: var(--color-text-strong);
     font-weight: var(--weight-semibold);
 }
 
-/* Radio buttons shown as pills; the real input stays visible and keyboard operable.
-   As a flex container it starts a new formatting context, so it sits next to the float. */
+/* Radio buttons shown as pills; the real input stays visible and keyboard operable. */
 .choice-group {
     display: flex;
     flex-wrap: wrap;
@@ -1128,8 +1129,10 @@ a.badge:hover {
 }
 
 @media (min-width: 64rem) {
-    /* Desktop: name on the left, choices on the same line. */
+    /* Desktop: name on the left, choices on the same line. A legend cannot be a flex
+       item, so it floats; the flex container of choices then sits next to it. */
     .attendance-row__name {
+        float: left;
         width: 14rem;
         margin-bottom: 0;
         line-height: var(--control-height);
