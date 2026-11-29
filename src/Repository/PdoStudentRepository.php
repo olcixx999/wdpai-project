@@ -38,7 +38,9 @@ final class PdoStudentRepository extends PdoRepository implements StudentReposit
                      AND (gs.valid_to IS NULL OR gs.valid_to >= CURRENT_DATE)
                    ORDER BY gp.last_name, gp.first_name
                    LIMIT 1
-               ), p.phone) AS contact_phone
+               ), p.phone) AS contact_phone,
+               -- Owed for this student: charges (payments are subtracted once allocation exists).
+               -COALESCE((SELECT sum(c.amount_cents) FROM charge c WHERE c.student_id = s.person_id), 0) AS balance_cents
         FROM student s
         JOIN person p ON p.id = s.person_id
         JOIN billing_profile bp ON bp.id = s.billing_profile_id
@@ -101,8 +103,7 @@ final class PdoStudentRepository extends PdoRepository implements StudentReposit
             guardians: json_decode($row['guardians'], true, flags: JSON_THROW_ON_ERROR),
             contactPhone: $row['contact_phone'],
             payer: $row['payer'],
-            // There are no charges in the database yet (billing module); the balance is 0 until then.
-            balanceCents: 0,
+            balanceCents: (int) $row['balance_cents'],
         );
     }
 }

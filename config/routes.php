@@ -6,6 +6,7 @@ use App\Core\Routing\Router;
 use App\Domain\Auth\Role;
 use App\Http\Controller\Api\GuardianSearchController;
 use App\Http\Controller\AttendanceController;
+use App\Http\Controller\BillingController;
 use App\Http\Controller\DefaultController;
 use App\Http\Controller\GroupController;
 use App\Http\Controller\LessonController;
@@ -38,6 +39,8 @@ return static function (Router $router): void {
     // Teachers pass the route check; AttendanceService then allows only their own lessons.
     $router->get('/lessons/{id}/attendance', AttendanceController::class, 'edit')->allow(...$staffAndTeachers);
     $router->post('/lessons/{id}/attendance', AttendanceController::class, 'store')->allow(...$staffAndTeachers);
+    $router->get('/billing', BillingController::class, 'index')->allow(...$staff);
+    $router->post('/billing/generate', BillingController::class, 'generate')->allow(...$staff);
     $router->get('/payments/review', PaymentController::class, 'review')->allow(...$staff);
 
     // JSON endpoints for fetch() (lab 11). Same permission rules as pages: 401 / 403 as JSON.

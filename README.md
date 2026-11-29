@@ -55,6 +55,10 @@ erDiagram
     student ||--o{ attendance : "obecność"
     attendance_status ||--o{ attendance : "status"
     user_account |o--o{ attendance : "zaznaczył"
+    study_group ||--o{ tariff : "cennik"
+    billing_profile ||--o{ charge : "należność"
+    student ||--o{ charge : "za ucznia"
+    study_group ||--o{ charge : "za grupę"
 
     person {
         integer id PK
@@ -90,6 +94,7 @@ erDiagram
         integer payer_person_id FK "NULL = firma lub brak osoby"
         varchar company_name
         varchar email
+        smallint discount_percent "rabat rodzinny 0-100"
         timestamptz created_at
     }
     course {
@@ -179,7 +184,28 @@ erDiagram
         integer marked_by FK
         timestamptz marked_at
     }
+    tariff {
+        integer id PK
+        integer group_id FK
+        integer price_per_lesson_cents "grosze"
+        date valid_from
+    }
+    charge {
+        integer id PK
+        integer billing_profile_id FK
+        integer student_id FK
+        integer group_id FK
+        date period "1. dzień miesiąca"
+        smallint lessons_billed
+        integer unit_price_cents
+        integer discount_cents
+        integer amount_cents "= lekcje x cena - rabat (CHECK)"
+        date due_date
+        varchar reference UK "LD000123, generowany z id"
+    }
 ```
+
+Widok `v_billing_profile_balance` (nie tabela): dla każdego płatnika liczba opłat, suma należności, suma po terminie i najstarszy zaległy termin.
 
 ### Najważniejsze decyzje
 
@@ -194,6 +220,17 @@ erDiagram
 - **Reguła planu generuje prawdziwe zajęcia.** Funkcja SQL `generate_lessons(rule_id)` tworzy wiersz `lesson` dla każdego pasującego dnia tygodnia (czas lokalny Europe/Warsaw, także po zmianie czasu). Odwołanie lub przeniesienie jednych zajęć nie zmienia reguły. Ponowne wywołanie nic nie dubluje (`UNIQUE (schedule_rule_id, starts_at)`).
 - **Brak nakładania się zajęć** pilnuje sama baza: ograniczenia `EXCLUDE USING gist` (rozszerzenie `btree_gist`) dla sali i dla lektora na zakresie czasu `tstzrange`. Odwołane zajęcia nie blokują terminu.
 - **Obecność decyduje o pieniądzach.** `attendance_status.billable` mówi, czy zajęcia są płatne (nieobecność usprawiedliwiona nie, nieusprawiedliwiona tak); z tego korzystają opłaty i wypłaty lektorów. Jeden wiersz na ucznia i zajęcia (klucz `lesson_id + student_id`), ponowny zapis aktualizuje wiersz. Lista uczniów zajęć to zapisy aktywne w dniu zajęć, więc osoba dołączająca w trakcie roku nie widnieje na wcześniejszych zajęciach. Zapisanie obecności oznacza zajęcia jako `held`.
+- **Kwoty w groszach** (`integer`), w PHP obiekt `Money` (nigdy `float`).
+- **Rozliczenie miesięczne, po zakończeniu miesiąca.** Opłata = liczba płatnych zajęć ucznia × cena z cennika − rabat rodzinny. Zasady (klasa `MonthlyChargeCalculator`, testy w `tests/Unit/Domain/Billing/MonthlyChargeCalculatorTest.php`):
+  1. liczą się tylko zajęcia z tego miesiąca w dniach, gdy uczeń był zapisany (`enrolled_on` … `left_on`, oba dni włącznie) — to jest **proporcjonalne naliczanie** dla osób dołączających i odchodzących w trakcie miesiąca;
+  2. płatne są zajęcia ze statusem `billable` (obecny, spóźniony, nieobecny bez usprawiedliwienia); nieobecność usprawiedliwiona jest bezpłatna;
+  3. zajęcia bez wpisanej obecności blokują rozliczenie miesiąca;
+  4. rabat to procent sumy, zaokrąglony do grosza (połówki w górę);
+  5. gdy nie ma czego płacić, opłata nie powstaje (nigdy 0 zł).
+  Cena: najnowszy wiersz `tariff` dla grupy z `valid_from` nie późniejszym niż ostatni dzień miesiąca. Termin płatności: 10. dzień kolejnego miesiąca.
+- **Ponowne rozliczenie nic nie dubluje:** `UNIQUE (student_id, group_id, period)`; wszystkie opłaty miesiąca zapisują się w jednej transakcji.
+- **Status opłaty nie jest zapisywany** — będzie wyliczany z przypisanych wpłat (moduł płatności). Widok `v_billing_profile_balance` liczy należności zawsze z aktualnych danych.
+- `charge.billing_profile_id` jest kopiowany przy naliczeniu: gdy uczeń zmieni płatnika, stare opłaty zostają u poprzedniego.
 
 ### Akcje `ON DELETE`
 
@@ -218,6 +255,8 @@ erDiagram
 | `attendance.lesson_id` → `lesson`, `attendance.student_id` → `student` | `RESTRICT` | obecność jest podstawą opłat i wypłat; zajęcia można odwołać, nie usunąć |
 | `attendance.status_code` → `attendance_status` | `RESTRICT` | status w użyciu nie może zniknąć (zmieniłby, co naliczono) |
 | `attendance.marked_by` → `user_account` | `SET NULL` | obecność zostaje po usunięciu konta |
+| `tariff.group_id` → `study_group` | `CASCADE` | cennik to konfiguracja grupy; opłaty kopiują użytą cenę |
+| `charge` → `billing_profile` / `student` / `study_group` | `RESTRICT` | opłaty to historia finansowa |
 
 ## Import bazy i dane demo
 
@@ -226,7 +265,7 @@ wszystkie pliki `database/migrations/*.sql` po kolei, a potem `database/seed.sql
 
 | Plik | Zawartość |
 |---|---|
-| `database/migrations/` | zmiany schematu w kolejności (`001_people.sql`, `002_academics.sql`, `003_auth.sql`, `004_scheduling.sql`, `005_attendance.sql`) |
+| `database/migrations/` | zmiany schematu w kolejności (`001_people.sql`, `002_academics.sql`, `003_auth.sql`, `004_scheduling.sql`, `005_attendance.sql`, `006_billing.sql`) |
 | `database/schema.sql` | pełny schemat (wszystkie migracje w jednym pliku) |
 | `database/seed.sql` | fikcyjne dane demo |
 
@@ -258,6 +297,7 @@ Dane demo (wszystkie fikcyjne):
 Lektorzy: Anna Lektorska, Jan Nauczycielski, Beata Wykładowa. Grupy: 4, zapisy: 8 (w tym jeden zakończony).
 Sale: 3, reguły planu: 6, zajęcia: 260 (wygenerowane funkcją `generate_lessons` na rok szkolny 2026/2027).
 Obecność jest wpisana dla zajęć sprzed bieżącego tygodnia (te zajęcia mają status `held`); bieżący tydzień zostaje do zaznaczenia na demo.
+Cennik: A1 dzieci 60 zł, B1 młodzież 80 zł, niemiecki i hiszpański 90 zł za zajęcia; Rodzina Testowa ma 10% rabatu. Opłaty są naliczone za wrzesień 2026 (7 opłat, 2 822 zł); październik zostaje do rozliczenia na demo (Rozliczenia → październik 2026 → „Nalicz opłaty”).
 
 ### Konta demo
 
@@ -271,6 +311,21 @@ Hasło do **każdego** konta demo: `Demo123!` (dane fikcyjne, tylko do lokalnego
 | PARENT | `ewa.testowa@example.com` | Ewa Testowa (mama Kasi i Tomka) |
 | STUDENT (dorosły) | `marek.dorosly@example.com` | Marek Dorosły |
 | STUDENT + PARENT | `agnieszka.fikcyjna@example.com` | Agnieszka Fikcyjna (uczennica i mama Oli) |
+
+## Testy
+
+Testy jednostkowe (PHPUnit, bez bazy i sieci):
+
+```bash
+docker compose exec php composer install
+docker compose exec php composer test
+```
+
+| Plik | Co sprawdza |
+|---|---|
+| `tests/Unit/Domain/Billing/MoneyTest.php` | parsowanie kwot z banku (przecinek, spacje, „zł”), działania w groszach, zaokrąglanie procentów, błędne kwoty |
+| `tests/Unit/Domain/Billing/BillingPeriodTest.php` | granice miesiąca, termin płatności, przełom roku, błędny miesiąc |
+| `tests/Unit/Domain/Billing/MonthlyChargeCalculatorTest.php` | pełny miesiąc, nieobecność usprawiedliwiona, dołączenie i odejście w trakcie miesiąca, rabat i zaokrąglenie, brak obecności, brak opłaty 0 zł |
 
 ## Struktura projektu
 

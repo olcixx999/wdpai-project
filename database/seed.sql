@@ -206,4 +206,41 @@ WHERE (l.starts_at AT TIME ZONE 'Europe/Warsaw')::date < date_trunc('week', now(
 UPDATE lesson SET status = 'held'
 WHERE id IN (SELECT lesson_id FROM attendance);
 
+-- Prices and family discounts ---------------------------------------------------
+-- Price per lesson in grosze. Siblings Kasia and Tomek: 10% family discount.
+
+INSERT INTO tariff (group_id, price_per_lesson_cents, valid_from)
+SELECT g.id, x.cents, g.starts_on
+FROM (VALUES
+        ('Angielski A1 – dzieci',   6000),
+        ('Angielski B1 – młodzież', 8000),
+        ('Niemiecki A2 – dorośli',  9000),
+        ('Hiszpański A1 – dorośli', 9000)
+     ) AS x (group_name, cents)
+JOIN study_group g ON g.name = x.group_name;
+
+UPDATE billing_profile SET discount_percent = 10 WHERE name = 'Rodzina Testowa';
+
+-- Charges for September 2026 ------------------------------------------------------
+-- What the "Rozliczenia" page produces for September from the attendance above
+-- (numbers of billable lessons, price, 10% family discount for Kasia and Tomek).
+-- October is left unbilled, so it can be billed live at the demo.
+
+INSERT INTO charge (billing_profile_id, student_id, group_id, period, lessons_billed,
+                    unit_price_cents, discount_cents, amount_cents, due_date)
+SELECT s.billing_profile_id, s.person_id, g.id, DATE '2026-09-01', x.lessons, x.price, x.discount,
+       x.lessons * x.price - x.discount, DATE '2026-10-10'
+FROM (VALUES
+        ('Marek Dorosły',      'Hiszpański A1 – dorośli', 4, 9000, 0),
+        ('Agnieszka Fikcyjna', 'Niemiecki A2 – dorośli',  3, 9000, 0),
+        ('Ola Fikcyjna',       'Angielski A1 – dzieci',   5, 6000, 0),
+        ('Bartek Firmowy',     'Hiszpański A1 – dorośli', 4, 9000, 0),
+        ('Zosia Przykładowa',  'Angielski B1 – młodzież', 7, 8000, 0),
+        ('Kasia Testowa',      'Angielski A1 – dzieci',   9, 6000, 5400),
+        ('Tomek Testowy',      'Angielski A1 – dzieci',   9, 6000, 5400)
+     ) AS x (student_name, group_name, lessons, price, discount)
+JOIN person p ON p.first_name || ' ' || p.last_name = x.student_name
+JOIN student s ON s.person_id = p.id
+JOIN study_group g ON g.name = x.group_name;
+
 COMMIT;

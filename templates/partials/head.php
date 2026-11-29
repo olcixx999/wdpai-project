@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <?php /* Only the icons we use (names must be in alphabetical order). */ ?>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_balance,add,arrow_forward,auto_awesome,calendar_today,check,check_circle,close,dark_mode,dashboard,error,fact_check,group,how_to_reg,light_mode,lock,logout,mail,meeting_room,menu_book,payments,person,person_add,schedule,school,visibility,visibility_off,warning&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_balance,add,arrow_forward,auto_awesome,calendar_today,check,check_circle,close,dark_mode,dashboard,error,fact_check,group,how_to_reg,light_mode,lock,logout,mail,meeting_room,menu_book,payments,person,person_add,receipt_long,schedule,school,visibility,visibility_off,warning&display=block">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css">

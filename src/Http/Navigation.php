@@ -18,6 +18,7 @@ final class Navigation
         ['href' => '/', 'label' => 'Pulpit', 'icon' => 'dashboard'],
         ['href' => '/students', 'label' => 'Uczniowie', 'icon' => 'group'],
         ['href' => '/groups', 'label' => 'Grupy', 'icon' => 'menu_book'],
+        ['href' => '/billing', 'label' => 'Rozliczenia', 'icon' => 'receipt_long'],
         ['href' => '/payments/review', 'label' => 'Płatności', 'icon' => 'payments'],
     ];
 
