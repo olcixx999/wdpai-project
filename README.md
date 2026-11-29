@@ -51,6 +51,10 @@ erDiagram
     schedule_rule |o--o{ lesson : "wygenerowane z"
     room ||--o{ lesson : "odbywa się w"
     teacher |o--o{ lesson : "prowadzi"
+    lesson ||--o{ attendance : "obecność"
+    student ||--o{ attendance : "obecność"
+    attendance_status ||--o{ attendance : "status"
+    user_account |o--o{ attendance : "zaznaczył"
 
     person {
         integer id PK
@@ -162,6 +166,19 @@ erDiagram
         timestamptz ends_at
         varchar status "planned | held | cancelled"
     }
+    attendance_status {
+        varchar code PK "present | late | absent_excused | absent_unexcused"
+        varchar label UK
+        boolean billable "czy zajęcia są płatne mimo statusu"
+        smallint sort_order UK
+    }
+    attendance {
+        integer lesson_id PK,FK
+        integer student_id PK,FK
+        varchar status_code FK
+        integer marked_by FK
+        timestamptz marked_at
+    }
 ```
 
 ### Najważniejsze decyzje
@@ -176,6 +193,7 @@ erDiagram
 - **`audit_log`** zapisuje logowania, wylogowania i zmiany danych; wiersze tylko się dopisuje.
 - **Reguła planu generuje prawdziwe zajęcia.** Funkcja SQL `generate_lessons(rule_id)` tworzy wiersz `lesson` dla każdego pasującego dnia tygodnia (czas lokalny Europe/Warsaw, także po zmianie czasu). Odwołanie lub przeniesienie jednych zajęć nie zmienia reguły. Ponowne wywołanie nic nie dubluje (`UNIQUE (schedule_rule_id, starts_at)`).
 - **Brak nakładania się zajęć** pilnuje sama baza: ograniczenia `EXCLUDE USING gist` (rozszerzenie `btree_gist`) dla sali i dla lektora na zakresie czasu `tstzrange`. Odwołane zajęcia nie blokują terminu.
+- **Obecność decyduje o pieniądzach.** `attendance_status.billable` mówi, czy zajęcia są płatne (nieobecność usprawiedliwiona nie, nieusprawiedliwiona tak); z tego korzystają opłaty i wypłaty lektorów. Jeden wiersz na ucznia i zajęcia (klucz `lesson_id + student_id`), ponowny zapis aktualizuje wiersz. Lista uczniów zajęć to zapisy aktywne w dniu zajęć, więc osoba dołączająca w trakcie roku nie widnieje na wcześniejszych zajęciach. Zapisanie obecności oznacza zajęcia jako `held`.
 
 ### Akcje `ON DELETE`
 
@@ -197,6 +215,9 @@ erDiagram
 | `lesson.group_id` → `study_group` | `RESTRICT` | zajęcia są podstawą obecności, opłat i wypłat |
 | `lesson.schedule_rule_id` → `schedule_rule` | `SET NULL` | po usunięciu reguły istniejące zajęcia zostają |
 | `lesson.teacher_id` → `teacher` | `SET NULL` | historia zajęć zostaje bez lektora |
+| `attendance.lesson_id` → `lesson`, `attendance.student_id` → `student` | `RESTRICT` | obecność jest podstawą opłat i wypłat; zajęcia można odwołać, nie usunąć |
+| `attendance.status_code` → `attendance_status` | `RESTRICT` | status w użyciu nie może zniknąć (zmieniłby, co naliczono) |
+| `attendance.marked_by` → `user_account` | `SET NULL` | obecność zostaje po usunięciu konta |
 
 ## Import bazy i dane demo
 
@@ -205,7 +226,7 @@ wszystkie pliki `database/migrations/*.sql` po kolei, a potem `database/seed.sql
 
 | Plik | Zawartość |
 |---|---|
-| `database/migrations/` | zmiany schematu w kolejności (`001_people.sql`, `002_academics.sql`, `003_auth.sql`, `004_scheduling.sql`) |
+| `database/migrations/` | zmiany schematu w kolejności (`001_people.sql`, `002_academics.sql`, `003_auth.sql`, `004_scheduling.sql`, `005_attendance.sql`) |
 | `database/schema.sql` | pełny schemat (wszystkie migracje w jednym pliku) |
 | `database/seed.sql` | fikcyjne dane demo |
 
@@ -236,6 +257,7 @@ Dane demo (wszystkie fikcyjne):
 
 Lektorzy: Anna Lektorska, Jan Nauczycielski, Beata Wykładowa. Grupy: 4, zapisy: 8 (w tym jeden zakończony).
 Sale: 3, reguły planu: 6, zajęcia: 260 (wygenerowane funkcją `generate_lessons` na rok szkolny 2026/2027).
+Obecność jest wpisana dla zajęć sprzed bieżącego tygodnia (te zajęcia mają status `held`); bieżący tydzień zostaje do zaznaczenia na demo.
 
 ### Konta demo
 

@@ -1050,3 +1050,98 @@ a.badge:hover {
     background: var(--color-surface-hover);
     color: var(--color-text);
 }
+
+/* Attendance: one row per student with a group of status choices ------------- */
+
+.attendance-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin: 0 0 var(--space-lg);
+    padding: 0;
+    list-style: none;
+}
+
+/* The padding and background sit on the <li>: a legend is drawn in the fieldset's
+   border area, so padding on the fieldset itself would push the choices but not the name. */
+.attendance-list > li {
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+}
+
+.attendance-row {
+    min-width: 0; /* fieldsets otherwise refuse to shrink on narrow screens */
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.attendance-row__name {
+    margin-bottom: var(--space-sm);
+    padding: 0;
+    color: var(--color-text-strong);
+    font-weight: var(--weight-semibold);
+}
+
+/* Radio buttons shown as pills; the real input stays visible and keyboard operable. */
+.choice-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.choice {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--control-height);
+    padding: 0 var(--space-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    cursor: pointer;
+}
+
+.choice input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--color-primary);
+}
+
+.choice:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-text-strong);
+    font-weight: var(--weight-medium);
+}
+
+.choice:has(input:disabled) {
+    cursor: default;
+}
+
+.attendance-row .field__error {
+    clear: both;
+    padding-top: var(--space-sm);
+}
+
+@media (min-width: 64rem) {
+    /* Desktop: name on the left, choices on the same line. A legend cannot be a flex
+       item, so it floats; the flex container of choices then sits next to it. */
+    .attendance-row__name {
+        float: left;
+        width: 14rem;
+        margin-bottom: 0;
+        line-height: var(--control-height);
+    }
+}
+
+/* Buttons at the end of an item-list row (e.g. "Wpisz obecność" and "Zmień"). */
+.item-list__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}

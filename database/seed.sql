@@ -177,4 +177,33 @@ JOIN room r ON r.name = x.room_name;
 
 SELECT generate_lessons(id) FROM schedule_rule ORDER BY id;
 
+-- Attendance for lessons before the current week ---------------------------------
+-- (The current week is left open, so there is always something to mark at the demo.)
+-- Every student enrolled on the lesson day gets a status; most are present, a fixed
+-- pattern of ids gives a few late arrivals and absences. Marked by the lesson's teacher
+-- if they have a login, otherwise by the secretary. Those lessons become "held".
+
+INSERT INTO attendance (lesson_id, student_id, status_code, marked_by, marked_at)
+SELECT l.id, e.student_id,
+       CASE
+           WHEN (l.id + e.student_id) % 11 = 0 THEN 'absent_excused'
+           WHEN (l.id + e.student_id) % 13 = 0 THEN 'absent_unexcused'
+           WHEN (l.id + e.student_id) % 7 = 0 THEN 'late'
+           ELSE 'present'
+       END,
+       coalesce(t.id, s.id),
+       l.ends_at
+FROM lesson l
+JOIN enrollment e ON e.group_id = l.group_id
+     AND e.enrolled_on <= (l.starts_at AT TIME ZONE 'Europe/Warsaw')::date
+     AND (e.left_on IS NULL OR e.left_on >= (l.starts_at AT TIME ZONE 'Europe/Warsaw')::date)
+LEFT JOIN user_account t ON t.person_id = l.teacher_id
+JOIN person sp ON sp.email = 'sylwia.sekretarska@example.com'
+JOIN user_account s ON s.person_id = sp.id
+WHERE (l.starts_at AT TIME ZONE 'Europe/Warsaw')::date < date_trunc('week', now() AT TIME ZONE 'Europe/Warsaw')::date
+  AND l.status <> 'cancelled';
+
+UPDATE lesson SET status = 'held'
+WHERE id IN (SELECT lesson_id FROM attendance);
+
 COMMIT;

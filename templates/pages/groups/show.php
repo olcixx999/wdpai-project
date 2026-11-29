@@ -70,7 +70,7 @@
 
     <section class="card" aria-labelledby="upcoming-title">
         <div class="card__header">
-            <h2 id="upcoming-title">Najbliższe zajęcia</h2>
+            <h2 id="upcoming-title">Zajęcia od początku tygodnia</h2>
         </div>
         <?php if ($upcoming === []): ?>
             <p class="empty-state">Brak zaplanowanych zajęć.</p>
@@ -82,9 +82,14 @@
                             <p class="item-list__title"><?= $this->e($format->dayAndTime($lesson->startsAt)) ?>–<?= $this->e($format->time($lesson->endsAt)) ?></p>
                             <p class="item-list__meta"><?= $this->e($lesson->roomName) ?> · <?= $this->e($lesson->teacherName ?? 'brak lektora') ?></p>
                         </div>
-                        <span class="badge <?= $lesson->isCancelled() ? 'badge--danger' : 'badge--primary' ?>"><?= $this->e($lesson->status->label()) ?></span>
-                        <a class="btn btn--ghost" href="/lessons/<?= $this->e($lesson->id) ?>/edit"
-                            aria-label="Zmień zajęcia <?= $this->e($format->dayAndTime($lesson->startsAt)) ?>">Zmień</a>
+                        <span class="badge badge--<?= $this->e($lesson->status->tone()) ?>"><?= $this->e($lesson->status->label()) ?></span>
+                        <div class="item-list__actions">
+                            <?= $this->partial('attendance-link', ['lesson' => $lesson]) ?>
+                            <?php if (!$lesson->isHeld()): ?>
+                                <a class="btn btn--ghost" href="/lessons/<?= $this->e($lesson->id) ?>/edit"
+                                    aria-label="Zmień zajęcia <?= $this->e($format->dayAndTime($lesson->startsAt)) ?>">Zmień</a>
+                            <?php endif; ?>
+                        </div>
                     </li>
                 <?php endforeach; ?>
             </ul>

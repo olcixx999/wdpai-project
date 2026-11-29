@@ -27,4 +27,15 @@ final class Lesson
     {
         return $this->status === LessonStatus::Cancelled;
     }
+
+    /** Attendance is saved, so the lesson counts for billing and teacher pay. */
+    public function isHeld(): bool
+    {
+        return $this->status === LessonStatus::Held;
+    }
+
+    public function hasStarted(DateTimeImmutable $now): bool
+    {
+        return $this->startsAt <= $now;
+    }
 }

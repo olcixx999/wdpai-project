@@ -33,6 +33,18 @@ final class User
         return false;
     }
 
+    /** ADMIN or SECRETARY: may see and change every record of the school. */
+    public function isStaff(): bool
+    {
+        foreach ($this->roles as $role) {
+            if ($role->isStaff()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** "Uczeń, Rodzic" for someone with two roles. */
     public function rolesLabel(): string
     {

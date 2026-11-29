@@ -25,8 +25,14 @@ interface LessonRepositoryInterface
 
     public function setStatus(int $lessonId, LessonStatus $status): void;
 
-    /** @return list<Lesson> every lesson (also cancelled) that starts on this local day, by start time */
-    public function onDay(DateTimeImmutable $day): array;
+    /**
+     * @param int|null $teacherId only this teacher's lessons (person id), or all when null
+     * @return list<Lesson> every lesson (also cancelled) that starts on this local day, by start time
+     */
+    public function onDay(DateTimeImmutable $day, ?int $teacherId = null): array;
+
+    /** @return list<Lesson> a teacher's lessons that have started but have no attendance yet, oldest first */
+    public function awaitingAttendance(int $teacherId, DateTimeImmutable $now, int $limit): array;
 
     /** @return list<Lesson> the next lessons of a group from $from on */
     public function upcomingForGroup(int $groupId, DateTimeImmutable $from, int $limit): array;

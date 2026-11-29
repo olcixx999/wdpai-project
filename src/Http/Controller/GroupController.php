@@ -43,7 +43,8 @@ final class GroupController extends AppController
             'pageTitle' => $group->name,
             'group' => $group,
             'rules' => $this->lessons->rulesForGroup($id),
-            'upcoming' => $this->lessons->upcomingForGroup($id, new DateTimeImmutable(), 6),
+            // From Monday, so this week's lessons that still need attendance are on the list.
+            'upcoming' => $this->lessons->upcomingForGroup($id, new DateTimeImmutable('monday this week'), 8),
         ]);
     }
 }
